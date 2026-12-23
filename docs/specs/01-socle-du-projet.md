@@ -18,3 +18,7 @@ Dépend de : -. Modèle conseillé : sonnet.
 
 ## Fini quand
 - `python3 scripts/check.py` affiche OK et chaque cas ci-dessus est testé.
+
+## Décisions
+- AGP 9.5.3 (Kotlin intégré : ne pas appliquer `org.jetbrains.kotlin.android`), Kotlin 2.5.0, compileSdk 37.
+- Compose BOM 2026.09.00 : les versions suivantes exigent la plateforme 37.1, non installée.
