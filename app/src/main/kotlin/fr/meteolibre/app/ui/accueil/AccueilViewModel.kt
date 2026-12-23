@@ -1,0 +1,56 @@
+package fr.meteolibre.app.ui.accueil
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import fr.meteolibre.core.data.Chargement
+import fr.meteolibre.core.domain.ErreurSource
+import fr.meteolibre.core.domain.Heure
+import fr.meteolibre.core.domain.Jour
+import fr.meteolibre.core.domain.Lieu
+import fr.meteolibre.core.domain.Previsions
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.Duration
+
+sealed interface EtatAccueil {
+    data object EnCours : EtatAccueil
+
+    /** [erreur] non nulle : les prévisions affichées viennent du cache. */
+    data class Contenu(
+        val previsions: Previsions,
+        val maintenant: Heure?,
+        val aujourdhui: Jour?,
+        val prochaines: List<Heure>,
+        val erreur: ErreurSource?,
+    ) : EtatAccueil
+
+    data class Erreur(val erreur: ErreurSource) : EtatAccueil
+}
+
+class AccueilViewModel(
+    private val lieu: Lieu,
+    private val charger: suspend (Lieu, Boolean) -> Chargement,
+    private val horloge: Clock = Clock.systemUTC(),
+) : ViewModel() {
+    private val _etat = MutableStateFlow<EtatAccueil>(EtatAccueil.EnCours)
+    val etat: StateFlow<EtatAccueil> = _etat.asStateFlow()
+    private var enCours: Job? = null
+
+    fun actualiser(forcer: Boolean = false) {
+        if (enCours?.isActive == true) return
+        if (_etat.value is EtatAccueil.Erreur) _etat.value = EtatAccueil.EnCours
+        enCours = viewModelScope.launch { _etat.value = etat(charger(lieu, forcer)) }
+    }
+
+    private fun etat(chargement: Chargement): EtatAccueil {
+        val p = chargement.previsions ?: return EtatAccueil.Erreur(chargement.erreur ?: ErreurSource.Format)
+        val instant = horloge.instant()
+        val aVenir = p.heures.filter { it.instant > instant.minus(Duration.ofHours(1)) }
+        val jour = instant.atZone(p.lieu.fuseau).toLocalDate()
+        return EtatAccueil.Contenu(p, aVenir.firstOrNull(), p.jours.firstOrNull { it.date == jour }, aVenir.take(24), chargement.erreur)
+    }
+}

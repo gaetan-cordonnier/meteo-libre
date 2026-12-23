@@ -28,6 +28,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.compose.preview)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.runtime)
+    testImplementation(libs.coroutines.test)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)
 }

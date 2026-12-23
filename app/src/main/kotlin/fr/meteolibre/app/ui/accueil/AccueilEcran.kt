@@ -1,0 +1,148 @@
+package fr.meteolibre.app.ui.accueil
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.meteolibre.app.R
+import fr.meteolibre.app.ui.IconeMeteo
+import fr.meteolibre.app.ui.dateLongue
+import fr.meteolibre.app.ui.degres
+import fr.meteolibre.app.ui.entier
+import fr.meteolibre.app.ui.heure
+import fr.meteolibre.app.ui.theme.LocalJetons
+import fr.meteolibre.app.ui.theme.espacement
+import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.core.domain.ErreurSource
+import fr.meteolibre.core.domain.temps
+import java.time.ZoneId
+
+@StringRes
+private fun ErreurSource.message(): Int = when (this) {
+    ErreurSource.Reseau -> R.string.erreur_reseau
+    ErreurSource.Quota -> R.string.erreur_quota
+    ErreurSource.Cle -> R.string.erreur_cle
+    ErreurSource.Format -> R.string.erreur_format
+}
+
+@Composable
+fun AccueilEcran(etat: EtatAccueil, actualiser: () -> Unit, modifier: Modifier = Modifier) {
+    when (etat) {
+        EtatAccueil.EnCours -> Box(modifier.fillMaxSize(), Alignment.Center) {
+            val description = stringResource(R.string.chargement)
+            CircularProgressIndicator(Modifier.semantics { contentDescription = description })
+        }
+        is EtatAccueil.Erreur -> Column(
+            modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally,
+        ) {
+            Text(stringResource(etat.erreur.message()))
+            TextButton(actualiser) { Text(stringResource(R.string.reessayer)) }
+        }
+        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier)
+    }
+}
+
+@Composable
+private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier) {
+    val fuseau = etat.previsions.lieu.fuseau
+    val releve = heure(etat.previsions.releve, fuseau)
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = marge),
+        verticalArrangement = Arrangement.spacedBy(espacement),
+    ) {
+        etat.erreur?.let {
+            Text(
+                stringResource(R.string.donnees_anciennes, stringResource(it.message()), releve),
+                Modifier.fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+                    .padding(12.dp),
+            )
+        }
+        Bandeau(etat)
+        BandeHoraire(etat, fuseau)
+        Text(
+            stringResource(R.string.sources, releve),
+            Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(actualiser, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.actualiser)) }
+    }
+}
+
+@Composable
+private fun Bandeau(etat: EtatAccueil.Contenu) {
+    val jetons = LocalJetons.current
+    val heure = etat.maintenant
+    val jour = etat.aujourdhui
+    val temps = temps(heure?.codeMeteo, heure?.estJour ?: true)
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = jetons.bandeau, contentColor = jetons.surBandeau),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            jour?.let { Text(dateLongue(it.date)) }
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(degres(heure?.temperature), fontSize = 76.sp, fontWeight = FontWeight.Bold)
+                IconeMeteo(temps, Modifier.size(120.dp))
+            }
+            Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Mesure(R.string.vent, stringResource(R.string.kmh, entier(heure?.vent)))
+                Mesure(R.string.rafales, stringResource(R.string.kmh, entier(heure?.rafales)))
+                Mesure(R.string.uv, entier(heure?.uv))
+                Mesure(R.string.min_max, "${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
+            }
+        }
+    }
+}
+
+@Composable
+private fun Mesure(@StringRes nom: Int, valeur: String) = Column {
+    Text(stringResource(nom), style = MaterialTheme.typography.bodySmall)
+    Text(valeur, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun BandeHoraire(etat: EtatAccueil.Contenu, fuseau: ZoneId) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        LazyRow(Modifier.padding(vertical = 12.dp)) {
+            itemsIndexed(etat.prochaines) { i, h ->
+                Column(Modifier.width(64.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                    Text(if (i == 0) stringResource(R.string.maintenant) else "${h.instant.atZone(fuseau).hour} h")
+                    IconeMeteo(temps(h.codeMeteo, h.estJour ?: true), Modifier.size(36.dp))
+                    Text(degres(h.temperature), fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}

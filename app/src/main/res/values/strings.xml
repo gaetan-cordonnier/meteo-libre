@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">MétéoLibre</string>
+    <string name="menu">Menu</string>
+    <string name="onglet_aujourdhui">Aujourd\'hui</string>
+    <string name="onglet_jours">15 jours</string>
+    <string name="onglet_cartes">Cartes</string>
+    <string name="onglet_vigilance">Vigilance</string>
+    <string name="onglet_villes">Villes</string>
+    <string name="bientot">Bientôt disponible</string>
+    <string name="chargement">Chargement des prévisions</string>
+    <string name="reessayer">Réessayer</string>
+    <string name="actualiser">Actualiser</string>
+    <string name="erreur_reseau">Pas de connexion</string>
+    <string name="erreur_quota">Trop de demandes, réessayez plus tard</string>
+    <string name="erreur_cle">Clé d\'accès refusée</string>
+    <string name="erreur_format">Réponse inattendue du service</string>
+    <string name="donnees_anciennes">%1$s · prévisions relevées à %2$s</string>
+    <string name="temps_ressenti">%1$s, ressenti %2$s</string>
+    <string name="vent">Vent</string>
+    <string name="rafales">Rafales</string>
+    <string name="uv">UV</string>
+    <string name="min_max">Min / max</string>
+    <string name="kmh">%1$s km/h</string>
+    <string name="maintenant">Maint.</string>
+    <string name="sources">Prévisions Open-Meteo, modèles Météo-France, ECMWF, ICON, GFS et UKMO (CC BY 4.0) · actualisé à %1$s</string>
+    <string name="a_propos">Sources : Open-Meteo (CC BY 4.0) et Météo-France. Application sans publicité ni traceur.</string>
 </resources>
