@@ -192,4 +192,6 @@
     <string name="vagues_jour">%1$s : jusqu\'à %2$s</string>
     <string name="mer_source">Vagues : Open-Meteo Marine, modèle peu précis près des côtes. Ne convient pas à la navigation.</string>
     <string name="mer_site">Bulletins marine sur meteofrance.com</string>
+    <string name="jour_lu">%1$s, %2$s, risque de pluie %3$s, minimum %4$s, maximum %5$s</string>
+    <string name="radar_curseur">Heure de l\'image radar</string>
 </resources>

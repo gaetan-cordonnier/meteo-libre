@@ -1,7 +1,12 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Créé et gardé par l'utilisateur, hors du dépôt (voir docs/LIVRAISON.md).
+val signature = File(System.getProperty("user.home"), ".config/meteolibre/signature.properties")
 
 android {
     namespace = "fr.meteolibre.app"
@@ -14,6 +19,16 @@ android {
         versionName = "0.1.0"
     }
     buildFeatures { compose = true }
+    if (signature.exists()) {
+        val p = Properties().apply { signature.inputStream().use(::load) }
+        signingConfigs.create("livraison") {
+            storeFile = File(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("livraison")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

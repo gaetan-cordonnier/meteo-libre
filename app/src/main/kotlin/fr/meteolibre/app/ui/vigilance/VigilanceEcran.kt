@@ -1,5 +1,6 @@
 package fr.meteolibre.app.ui.vigilance
 
+import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -139,7 +140,10 @@ private fun Periode(periode: PeriodeVigilance, lieu: Lieu) {
 /** La couleur est toujours doublée de son nom. */
 @Composable
 private fun Pastille(couleur: Couleur, texte: String) =
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
         Text(texte, Modifier.weight(1f))
         Text(
             stringResource(nomCouleur(couleur)),

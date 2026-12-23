@@ -1,5 +1,7 @@
 package fr.meteolibre.app.ui.accueil
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +125,8 @@ private fun Bandeau(etat: EtatAccueil.Contenu) {
                 IconeMeteo(temps, Modifier.size(120.dp))
             }
             Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            // Passe à la ligne en grande police au lieu de déborder.
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                 Mesure(R.string.vent, vitesse(heure?.vent))
                 Mesure(R.string.rafales, vitesse(heure?.rafales))
                 Mesure(R.string.uv, entier(heure?.uv))
@@ -134,7 +137,7 @@ private fun Bandeau(etat: EtatAccueil.Contenu) {
 }
 
 @Composable
-private fun Mesure(@StringRes nom: Int, valeur: String) = Column {
+private fun Mesure(@StringRes nom: Int, valeur: String) = Column(Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}) {
     Text(stringResource(nom), style = MaterialTheme.typography.bodySmall)
     Text(valeur, fontWeight = FontWeight.SemiBold)
 }
@@ -147,7 +150,10 @@ private fun BandeHoraire(etat: EtatAccueil.Contenu, fuseau: ZoneId) {
     ) {
         LazyRow(Modifier.padding(vertical = 12.dp)) {
             itemsIndexed(etat.prochaines) { i, h ->
-                Column(Modifier.width(64.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.widthIn(min = 64.dp).semantics(mergeDescendants = true) {},
+                    Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
+                ) {
                     Text(if (i == 0) stringResource(R.string.maintenant) else "${h.instant.atZone(fuseau).hour} h")
                     IconeMeteo(temps(h.codeMeteo, h.estJour ?: true), Modifier.size(36.dp))
                     Text(degres(h.temperature), fontWeight = FontWeight.SemiBold)

@@ -1,5 +1,11 @@
 package fr.meteolibre.app.ui.jours
 
+import fr.meteolibre.app.ui.dateLongue
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,11 +99,19 @@ fun JoursEcran(previsions: Previsions, aujourdhui: LocalDate, modifier: Modifier
 private fun Ligne(detail: DetailJour, min: Double, max: Double) {
     val jour = detail.jour
     val risque = jour.risquePluie?.let { stringResource(R.string.pourcent, it) } ?: ABSENT
-    Row(Modifier.fillMaxWidth().height(48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        Text(jourCourt(jour.date), Modifier.width(72.dp), fontWeight = FontWeight.SemiBold)
+    // Une phrase par jour pour le lecteur d'écran, plutôt que des nombres sans contexte.
+    val phrase = stringResource(
+        R.string.jour_lu, dateLongue(jour.date), temps(jour.codeMeteo).libelle, risque,
+        degres(jour.temperatureMin), degres(jour.temperatureMax),
+    )
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clearAndSetSemantics { contentDescription = phrase },
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+    ) {
+        Text(jourCourt(jour.date), Modifier.widthIn(min = 72.dp), fontWeight = FontWeight.SemiBold)
         IconeMeteo(temps(jour.codeMeteo), Modifier.size(32.dp))
-        Text(risque, Modifier.width(48.dp), color = LocalJetons.current.pluie, style = MaterialTheme.typography.bodySmall)
-        Text(degres(jour.temperatureMin), Modifier.width(36.dp), textAlign = TextAlign.End)
+        Text(risque, Modifier.widthIn(min = 48.dp), color = LocalJetons.current.pluie, style = MaterialTheme.typography.bodySmall)
+        Text(degres(jour.temperatureMin), Modifier.widthIn(min = 36.dp), textAlign = TextAlign.End)
         BoxWithConstraints(Modifier.weight(1f).height(6.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape)) {
             val bas = jour.temperatureMin
             val haut = jour.temperatureMax
@@ -110,7 +124,7 @@ private fun Ligne(detail: DetailJour, min: Double, max: Double) {
                 )
             }
         }
-        Text(degres(jour.temperatureMax), Modifier.width(36.dp), fontWeight = FontWeight.Bold)
+        Text(degres(jour.temperatureMax), Modifier.widthIn(min = 36.dp), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -120,7 +134,10 @@ private fun Detail(detail: DetailJour) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth()) {
             detail.tranches.forEach { tranche ->
-                Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                    Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
+                ) {
                     Text(
                         stringResource(
                             when (tranche.moment) {

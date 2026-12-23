@@ -1,5 +1,7 @@
 package fr.meteolibre.app.ui.cartes
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -119,6 +121,7 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
                 is Donnees.Radar -> if (d.images.isEmpty()) {
                     Text(stringResource(R.string.radar_vide))
                 } else {
+                    val curseur = stringResource(R.string.radar_curseur)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton({ anime = !anime }) { Text(stringResource(if (anime) R.string.pause else R.string.lecture)) }
                         Text(
@@ -127,7 +130,7 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
                         )
                         Slider(
                             image.toFloat(), { image = it.toInt(); anime = false },
-                            Modifier.weight(1f).padding(start = 12.dp),
+                            Modifier.weight(1f).padding(start = 12.dp).semantics { contentDescription = curseur },
                             valueRange = 0f..d.images.lastIndex.toFloat().coerceAtLeast(1f),
                         )
                     }
@@ -205,7 +208,10 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
             style?.getLayer("radar$i")?.setProperties(PropertyFactory.rasterOpacity(if (i == image) 0.8f else 0f))
         }
     }
-    AndroidView({ vueCarte }, modifier)
+    val enonce = (donnees as? Donnees.Villes)?.villes?.joinToString(". ") {
+        "${it.ville.nom}, ${temps(it.codeMeteo, it.estJour).libelle}, ${degres(it.temperature)}"
+    }
+    AndroidView({ vueCarte }, if (enonce == null) modifier else modifier.semantics { contentDescription = enonce })
 }
 
 private fun ajouterTuiles(style: Style, id: String, tuiles: String, zoomMaximal: Int, opacite: Float) {
