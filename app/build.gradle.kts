@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.runtime)
     implementation(libs.core.ktx)
+    implementation(libs.maplibre)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)

@@ -1,0 +1,247 @@
+package fr.meteolibre.app.ui.cartes
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import fr.meteolibre.app.R
+import fr.meteolibre.app.ui.degres
+import fr.meteolibre.app.ui.dessin
+import fr.meteolibre.app.ui.heure
+import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.core.data.ImageRadar
+import fr.meteolibre.core.data.SourceCartes
+import fr.meteolibre.core.data.TempsVille
+import fr.meteolibre.core.data.ZOOM_MAXIMAL_RADAR
+import fr.meteolibre.core.data.urlSatellite
+import fr.meteolibre.core.domain.Icone
+import fr.meteolibre.core.domain.Lieu
+import fr.meteolibre.core.domain.Resultat
+import fr.meteolibre.core.domain.temps
+import kotlinx.coroutines.delay
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.android.style.sources.RasterSource
+import org.maplibre.android.style.sources.TileSet
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Point
+import java.time.ZoneId
+
+private const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
+
+private enum class Vue(val nom: Int, val zoom: Double) {
+    RADAR(R.string.carte_radar, 6.0),
+    SATELLITE(R.string.carte_satellite, 4.5),
+    PREVISIONS(R.string.carte_previsions, 4.6),
+}
+
+private sealed interface Donnees {
+    data object EnCours : Donnees
+    data object Echec : Donnees
+    data class Radar(val images: List<ImageRadar>) : Donnees
+    data class Villes(val villes: List<TempsVille>) : Donnees
+    data object Satellite : Donnees
+}
+
+@Composable
+fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier) {
+    var vue by rememberSaveable { mutableStateOf(Vue.RADAR) }
+    var essai by remember { mutableIntStateOf(0) }
+    var donnees by remember { mutableStateOf<Donnees>(Donnees.EnCours) }
+    LaunchedEffect(vue, essai) {
+        donnees = Donnees.EnCours
+        donnees = when (vue) {
+            Vue.RADAR -> (source.radar() as? Resultat.Succes)?.valeur?.let { Donnees.Radar(it) } ?: Donnees.Echec
+            Vue.PREVISIONS -> (source.villes() as? Resultat.Succes)?.valeur?.let { Donnees.Villes(it) } ?: Donnees.Echec
+            Vue.SATELLITE -> Donnees.Satellite
+        }
+    }
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = marge), Arrangement.spacedBy(8.dp)) {
+            Vue.entries.forEach { FilterChip(it == vue, { vue = it }, { Text(stringResource(it.nom)) }) }
+        }
+        var image by remember(donnees) {
+            mutableIntStateOf((donnees as? Donnees.Radar)?.images?.lastIndex?.coerceAtLeast(0) ?: 0)
+        }
+        var anime by remember(donnees) { mutableStateOf(false) }
+        val radar = (donnees as? Donnees.Radar)?.images.orEmpty()
+        LaunchedEffect(anime, radar) {
+            while (anime && radar.size > 1) {
+                delay(600)
+                image = (image + 1) % radar.size
+            }
+        }
+        Carte(vue, donnees, image, lieu, Modifier.weight(1f).fillMaxWidth())
+        Column(Modifier.padding(horizontal = marge, vertical = 4.dp)) {
+            when (val d = donnees) {
+                Donnees.EnCours -> Text(stringResource(R.string.chargement_carte))
+                Donnees.Echec -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.carte_indisponible), Modifier.weight(1f))
+                    TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
+                }
+                is Donnees.Radar -> if (d.images.isEmpty()) {
+                    Text(stringResource(R.string.radar_vide))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton({ anime = !anime }) { Text(stringResource(if (anime) R.string.pause else R.string.lecture)) }
+                        Text(
+                            heure(d.images[image].instant, lieu?.fuseau ?: ZoneId.systemDefault()),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Slider(
+                            image.toFloat(), { image = it.toInt(); anime = false },
+                            Modifier.weight(1f).padding(start = 12.dp),
+                            valueRange = 0f..d.images.lastIndex.toFloat().coerceAtLeast(1f),
+                        )
+                    }
+                }
+                else -> Unit
+            }
+            Text(
+                stringResource(
+                    when (vue) {
+                        Vue.RADAR -> R.string.attribution_radar
+                        Vue.SATELLITE -> R.string.attribution_satellite
+                        Vue.PREVISIONS -> R.string.attribution_previsions
+                    },
+                ),
+                style = MaterialTheme.typography.labelSmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier: Modifier) {
+    val contexte = LocalContext.current
+    val cycle = LocalLifecycleOwner.current.lifecycle
+    val vueCarte = remember {
+        MapLibre.getInstance(contexte)
+        MapView(contexte).apply { onCreate(null) }
+    }
+    var carte by remember { mutableStateOf<MapLibreMap?>(null) }
+    var style by remember { mutableStateOf<Style?>(null) }
+
+    DisposableEffect(vueCarte) {
+        val observateur = LifecycleEventObserver { _, evenement ->
+            when (evenement) {
+                Lifecycle.Event.ON_START -> vueCarte.onStart()
+                Lifecycle.Event.ON_RESUME -> vueCarte.onResume()
+                Lifecycle.Event.ON_PAUSE -> vueCarte.onPause()
+                Lifecycle.Event.ON_STOP -> vueCarte.onStop()
+                else -> Unit
+            }
+        }
+        cycle.addObserver(observateur)
+        vueCarte.getMapAsync { carte = it }
+        onDispose {
+            cycle.removeObserver(observateur)
+            vueCarte.onPause()
+            vueCarte.onStop()
+            vueCarte.onDestroy()
+        }
+    }
+    LaunchedEffect(carte, lieu, vue) {
+        carte?.cameraPosition = CameraPosition.Builder()
+            // La carte des prévisions montre la France entière.
+            .target(if (vue == Vue.PREVISIONS || lieu == null) LatLng(46.5, 2.5) else LatLng(lieu.latitude, lieu.longitude))
+            .zoom(vue.zoom).build()
+    }
+    // Le style est rechargé quand les données changent : c'est la façon la plus sûre d'ôter les anciennes couches.
+    LaunchedEffect(carte, donnees) {
+        style = null
+        carte?.setStyle(Style.Builder().fromUri(STYLE)) { nouveau ->
+            when (donnees) {
+                is Donnees.Radar -> donnees.images.forEachIndexed { i, r ->
+                    ajouterTuiles(nouveau, "radar$i", r.tuiles, ZOOM_MAXIMAL_RADAR, opacite = 0f)
+                }
+                Donnees.Satellite -> ajouterTuiles(nouveau, "satellite", urlSatellite(), 9, opacite = 1f)
+                is Donnees.Villes -> ajouterVilles(contexte, nouveau, donnees.villes)
+                else -> Unit
+            }
+            style = nouveau
+        }
+    }
+    LaunchedEffect(style, image) {
+        val nombre = (donnees as? Donnees.Radar)?.images?.size ?: return@LaunchedEffect
+        repeat(nombre) { i ->
+            style?.getLayer("radar$i")?.setProperties(PropertyFactory.rasterOpacity(if (i == image) 0.8f else 0f))
+        }
+    }
+    AndroidView({ vueCarte }, modifier)
+}
+
+private fun ajouterTuiles(style: Style, id: String, tuiles: String, zoomMaximal: Int, opacite: Float) {
+    val jeu = TileSet("2.2.0", tuiles).apply { maxZoom = zoomMaximal.toFloat() }
+    style.addSource(RasterSource(id, jeu, 256))
+    style.addLayer(RasterLayer(id, id).withProperties(PropertyFactory.rasterOpacity(opacite)))
+}
+
+private fun image(contexte: Context, icone: Icone): Bitmap {
+    val cote = (32 * contexte.resources.displayMetrics.density).toInt()
+    val bitmap = Bitmap.createBitmap(cote, cote, Bitmap.Config.ARGB_8888)
+    val dessin = checkNotNull(contexte.getDrawable(icone.dessin()))
+    dessin.setBounds(0, 0, cote, cote)
+    dessin.draw(Canvas(bitmap))
+    return bitmap
+}
+
+private fun ajouterVilles(contexte: Context, style: Style, villes: List<TempsVille>) {
+    Icone.entries.forEach { style.addImage(it.name, image(contexte, it)) }
+    val points = villes.map { v ->
+        Feature.fromGeometry(Point.fromLngLat(v.ville.longitude, v.ville.latitude)).apply {
+            addStringProperty("icone", temps(v.codeMeteo, v.estJour).icone.name)
+            addStringProperty("texte", "${v.ville.nom} ${degres(v.temperature)}")
+        }
+    }
+    style.addSource(GeoJsonSource("villes", FeatureCollection.fromFeatures(points)))
+    style.addLayer(
+        SymbolLayer("villes", "villes").withProperties(
+            PropertyFactory.iconImage("{icone}"),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.textField("{texte}"),
+            PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+            PropertyFactory.textSize(13f),
+            PropertyFactory.textOffset(arrayOf(0f, 1.9f)),
+            PropertyFactory.textHaloColor("#FFFFFF"),
+            PropertyFactory.textHaloWidth(1.5f),
+        ),
+    )
+}

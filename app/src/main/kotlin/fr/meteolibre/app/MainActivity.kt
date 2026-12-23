@@ -51,6 +51,7 @@ import fr.meteolibre.app.ui.accueil.AccueilEcran
 import fr.meteolibre.app.ui.accueil.AccueilViewModel
 import fr.meteolibre.app.ui.heure
 import fr.meteolibre.app.ui.accueil.EtatAccueil
+import fr.meteolibre.app.ui.cartes.CartesEcran
 import fr.meteolibre.app.ui.jours.JoursEcran
 import fr.meteolibre.app.ui.theme.MeteoLibreTheme
 import fr.meteolibre.app.ui.villes.Favori
@@ -65,6 +66,7 @@ import fr.meteolibre.core.domain.modules
 import fr.meteolibre.core.data.DepotPrevisions
 import fr.meteolibre.core.data.DepotVigilance
 import fr.meteolibre.core.data.Geocodage
+import fr.meteolibre.core.data.SourceCartes
 import fr.meteolibre.core.data.HttpJdk
 import fr.meteolibre.core.data.OpenMeteo
 import fr.meteolibre.core.data.Villes
@@ -85,6 +87,7 @@ class MainActivity : ComponentActivity() {
         val http = HttpJdk()
         val depot = DepotPrevisions(OpenMeteo(http), File(filesDir, "previsions"))
         val geocodage = Geocodage(http)
+        val cartes = SourceCartes(http)
         val localisation = Localisation(applicationContext, geocodage, getString(R.string.ma_position))
         val fichierVilles = File(filesDir, "villes.json")
         val stockageReglages = StockageReglages(File(filesDir, "reglages.json"))
@@ -115,6 +118,7 @@ class MainActivity : ComponentActivity() {
                     viewModel { AccueilViewModel(depot::charger) },
                     lieux,
                     localisation,
+                    cartes,
                     viewModel { VigilanceViewModel(vigilances::charger) },
                     { page = it },
                 ) tempsFavori@{ lieu ->
@@ -134,6 +138,7 @@ private fun Application(
     accueil: AccueilViewModel,
     lieux: LieuViewModel,
     localisation: Localisation,
+    cartes: SourceCartes,
     vigilance: VigilanceViewModel,
     ouvrir: (Page) -> Unit,
     tempsActuel: suspend (Lieu) -> TempsFavori?,
@@ -207,6 +212,7 @@ private fun Application(
                 is EtatAccueil.Contenu -> JoursEcran(e.previsions, LocalDate.now(e.previsions.lieu.fuseau), modifier)
                 else -> AccueilEcran(e, { accueil.actualiser(forcer = true) }, modifier)
             }
+            Onglet.CARTES -> CartesEcran(cartes, lieu, modifier)
             Onglet.VIGILANCE -> if (lieu != null) VigilanceEcran(
                     etatVigilance, lieu, modules(lieu), { ouvrir(Page.PARAMETRES) },
                     { vigilance.afficher(lieu, forcer = true) }, modifier,
@@ -216,9 +222,6 @@ private fun Application(
                 villes, lieux, tempsActuel, ::maPosition,
                 { lieux.choisir(it); onglet = Onglet.AUJOURDHUI }, modifier,
             )
-            else -> Column(modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.bientot))
-            }
         }
     }
 }

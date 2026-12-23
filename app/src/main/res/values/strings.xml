@@ -6,7 +6,6 @@
     <string name="onglet_cartes">Cartes</string>
     <string name="onglet_vigilance">Vigilance</string>
     <string name="onglet_villes">Villes</string>
-    <string name="bientot">Bientôt disponible</string>
     <string name="chargement">Chargement des prévisions</string>
     <string name="reessayer">Réessayer</string>
     <string name="actualiser">Actualiser</string>
@@ -111,4 +110,15 @@
     <string name="vigilance_ancienne">Non actualisée : vérifiez sur le site officiel</string>
     <string name="vigilance_releve">Publiée par Météo-France le %1$s à %2$s</string>
     <string name="ouvrir_vigilance">Voir sur vigilance.meteofrance.fr</string>
+    <string name="carte_radar">Radar</string>
+    <string name="carte_satellite">Satellite</string>
+    <string name="carte_previsions">Prévisions</string>
+    <string name="chargement_carte">Chargement de la carte</string>
+    <string name="carte_indisponible">Carte indisponible, vérifiez la connexion</string>
+    <string name="radar_vide">Aucune image radar disponible</string>
+    <string name="lecture">Lecture</string>
+    <string name="pause">Pause</string>
+    <string name="attribution_radar">Radar : RainViewer, pluie observée · © OpenStreetMap, OpenFreeMap</string>
+    <string name="attribution_satellite">Image : EUMETSAT · © OpenStreetMap, OpenFreeMap</string>
+    <string name="attribution_previsions">Temps actuel : Open-Meteo · © OpenStreetMap, OpenFreeMap</string>
 </resources>

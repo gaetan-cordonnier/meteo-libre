@@ -19,3 +19,4 @@ Attribution obligatoire : Open-Meteo (CC BY 4.0), Météo-France, RainViewer, EU
 
 Clé : en-tête `apikey`, jeton d'environ 2 200 caractères. Au 23/12/2026, la clé d'une API ouvre aussi Vigilance et Avalanche.
 Réponses réelles enregistrées : `core/src/test/resources/meteofrance/`.
+Cartes : style `https://tiles.openfreemap.org/styles/liberty`, tuiles radar sur `tilecache.rainviewer.com`.
