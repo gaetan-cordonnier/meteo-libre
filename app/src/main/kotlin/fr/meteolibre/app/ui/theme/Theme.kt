@@ -23,13 +23,13 @@ private val clair = lightColorScheme(
     outlineVariant = Color(0xFFDCE3DF),
 )
 private val sombre = darkColorScheme(
-    background = Color(0xFF141F1C), surface = Color(0xFF141F1C), surfaceContainer = Color(0xFF1F2E29),
-    surfaceContainerLow = Color(0xFF1F2E29), surfaceContainerHigh = Color(0xFF273833), surfaceContainerHighest = Color(0xFF30433D),
-    onBackground = Color(0xFFEDF4F1), onSurface = Color(0xFFEDF4F1), onSurfaceVariant = Color(0xFFA9BBB5),
-    primary = Color(0xFF6FD3BC), onPrimary = Color(0xFF141F1C),
+    background = Color(0xFF24322E), surface = Color(0xFF24322E), surfaceContainer = Color(0xFF2F403A),
+    surfaceContainerLow = Color(0xFF2F403A), surfaceContainerHigh = Color(0xFF374943), surfaceContainerHighest = Color(0xFF40544D),
+    onBackground = Color(0xFFEDF4F1), onSurface = Color(0xFFEDF4F1), onSurfaceVariant = Color(0xFFB9C9C4),
+    primary = Color(0xFF6FD3BC), onPrimary = Color(0xFF24322E),
     secondary = Color(0xFF6FD3BC),
-    secondaryContainer = Color(0xFF2B4A42), onSecondaryContainer = Color(0xFFEDF4F1),
-    outlineVariant = Color(0xFF364B45),
+    secondaryContainer = Color(0xFF3C6156), onSecondaryContainer = Color(0xFFEDF4F1),
+    outlineVariant = Color(0xFF4A6059),
 )
 
 /** Jetons sans équivalent Material. */
@@ -49,7 +49,7 @@ val espacement = 12.dp
 
 @Composable
 fun MeteoLibreTheme(foncé: Boolean = isSystemInDarkTheme(), contenu: @Composable () -> Unit) {
-    val jetons = if (foncé) Jetons(Color(0xFF2F6055), Color.White, Color(0xFF74B8F0))
+    val jetons = if (foncé) Jetons(Color(0xFF3A7266), Color.White, Color(0xFF74B8F0))
     else Jetons(Color(0xFF2F6558), Color.White, Color(0xFF1F6FB8))
     CompositionLocalProvider(LocalJetons provides jetons) {
         MaterialTheme(
