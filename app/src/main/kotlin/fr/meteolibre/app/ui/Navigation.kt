@@ -1,5 +1,10 @@
 package fr.meteolibre.app.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
@@ -58,6 +63,17 @@ private fun Entree(entree: EntreeMenu, fermerPuis: (() -> Unit) -> Unit) = Navig
     onClick = { fermerPuis(entree.ouvrir) },
 )
 
+/** Entrée secondaire : petite et grisée, avec une cible tactile de 48 dp. */
+@Composable
+private fun EntreeDiscrete(entree: EntreeMenu, fermerPuis: (() -> Unit) -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable { fermerPuis(entree.ouvrir) }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
+    Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+) {
+    val gris = MaterialTheme.colorScheme.onSurfaceVariant
+    Icon(painterResource(entree.icone), contentDescription = null, Modifier.size(16.dp), tint = gris)
+    Text(stringResource(entree.nom), style = MaterialTheme.typography.bodySmall, color = gris)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Navigation(
@@ -79,8 +95,8 @@ fun Navigation(
                 Box(Modifier.fillMaxHeight()) {
                 // Poignée décorative : elle indique que le menu se referme en glissant vers la gauche.
                 Box(
-                    Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(5.dp, 64.dp)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), RoundedCornerShape(3.dp)),
+                    Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(8.dp, 240.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), RoundedCornerShape(4.dp)),
                 )
                 Column(Modifier.fillMaxHeight().padding(12.dp)) {
                     val fermerPuis: (() -> Unit) -> Unit = { action ->
@@ -91,8 +107,11 @@ fun Navigation(
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         entrees.filterNot { it.enBas }.forEach { Entree(it, fermerPuis) }
                     }
-                    entrees.filter { it.enBas }.forEach { Entree(it, fermerPuis) }
-                    Text(stringResource(R.string.a_propos), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                    entrees.filter { it.enBas }.forEach { EntreeDiscrete(it, fermerPuis) }
+                    Text(
+                        stringResource(R.string.a_propos), Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 }
             }

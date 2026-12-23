@@ -284,10 +284,10 @@ private enum class Page(
     val france: Boolean = false,
     @DrawableRes val illustration: Int? = null,
 ) {
-    FORETS(R.string.forets, R.drawable.ic_menu_foret, true, R.drawable.ic_page_foret),
     EAU(R.string.eau, R.drawable.ic_goutte, true, R.drawable.ic_page_eau),
     MONTAGNE(R.string.montagne, R.drawable.ic_menu_montagne, true, R.drawable.ic_page_montagne),
     MARINE(R.string.marine, R.drawable.ic_menu_mer, illustration = R.drawable.ic_page_mer),
+    FORETS(R.string.forets, R.drawable.ic_menu_foret, true, R.drawable.ic_page_foret),
     PARAMETRES(R.string.parametres, R.drawable.ic_menu_parametres, illustration = R.drawable.ic_page_parametres), SOURCES(R.string.sources_licences, R.drawable.ic_menu_sources),
 }
 
