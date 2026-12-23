@@ -40,6 +40,8 @@ import fr.meteolibre.app.ui.villes.LieuViewModel
 import fr.meteolibre.app.ui.villes.Selection
 import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
+import fr.meteolibre.app.ui.vigilance.VigilanceEcran
+import fr.meteolibre.core.domain.modules
 import fr.meteolibre.core.data.DepotPrevisions
 import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.data.HttpJdk
@@ -53,6 +55,7 @@ import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -117,11 +120,15 @@ private fun Application(
     }
 
     val initial = (selection as? Selection.DePosition)?.initial
-    val sousTitre = when (initial) {
+    // Heure locale rappelée quand elle diffère de celle du téléphone.
+    val heureLocale = lieu?.fuseau?.takeIf { it.rules.getOffset(Instant.now()) != ZoneId.systemDefault().rules.getOffset(Instant.now()) }
+        ?.let { stringResource(R.string.heure_locale, heure(Instant.now(), it)) }
+    val provenance = when (initial) {
         is LieuInitial.Actuel -> stringResource(R.string.ma_position)
         is LieuInitial.Ancien -> stringResource(R.string.position_de, heure(initial.position.releve, initial.position.lieu.fuseau))
         else -> null
     }
+    val sousTitre = listOfNotNull(provenance, heureLocale).joinToString(" · ").ifEmpty { null }
     Navigation(
         onglet, { onglet = it },
         titre = when (onglet) {
@@ -149,6 +156,8 @@ private fun Application(
                 is EtatAccueil.Contenu -> JoursEcran(e.previsions, LocalDate.now(e.previsions.lieu.fuseau), modifier)
                 else -> AccueilEcran(e, { accueil.actualiser(forcer = true) }, modifier)
             }
+            Onglet.VIGILANCE -> if (lieu != null) VigilanceEcran(modules(lieu), modifier)
+                else SansLieu(RaisonSansPosition.INDISPONIBLE, ::maPosition, { onglet = Onglet.VILLES }, modifier)
             Onglet.VILLES -> VillesEcran(
                 villes, lieux, tempsActuel, ::maPosition,
                 { lieux.choisir(it); onglet = Onglet.AUJOURDHUI }, modifier,
