@@ -32,6 +32,8 @@ import fr.meteolibre.app.ui.Onglet
 import fr.meteolibre.app.ui.accueil.AccueilEcran
 import fr.meteolibre.app.ui.accueil.AccueilViewModel
 import fr.meteolibre.app.ui.heure
+import fr.meteolibre.app.ui.accueil.EtatAccueil
+import fr.meteolibre.app.ui.jours.JoursEcran
 import fr.meteolibre.app.ui.theme.MeteoLibreTheme
 import fr.meteolibre.app.ui.villes.Favori
 import fr.meteolibre.app.ui.villes.LieuViewModel
@@ -50,6 +52,7 @@ import fr.meteolibre.core.domain.RaisonSansPosition
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,6 +126,7 @@ private fun Application(
         onglet, { onglet = it },
         titre = when (onglet) {
             Onglet.AUJOURDHUI -> lieu?.nom ?: stringResource(R.string.app_name)
+            Onglet.JOURS -> lieu?.let { stringResource(R.string.jours_a, it.nom) } ?: stringResource(onglet.nom)
             else -> stringResource(onglet.nom)
         },
         sousTitre = sousTitre.takeIf { onglet == Onglet.AUJOURDHUI },
@@ -140,6 +144,10 @@ private fun Application(
                     CircularProgressIndicator()
                     Text(stringResource(R.string.recherche_position))
                 }
+            }
+            Onglet.JOURS -> when (val e = etat) {
+                is EtatAccueil.Contenu -> JoursEcran(e.previsions, LocalDate.now(e.previsions.lieu.fuseau), modifier)
+                else -> AccueilEcran(e, { accueil.actualiser(forcer = true) }, modifier)
             }
             Onglet.VILLES -> VillesEcran(
                 villes, lieux, tempsActuel, ::maPosition,

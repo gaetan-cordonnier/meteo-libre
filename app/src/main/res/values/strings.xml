@@ -50,4 +50,13 @@
     <string name="position_indisponible">Position indisponible</string>
     <string name="chercher_ville">Chercher une ville</string>
     <string name="pluie_reprise">Pluie %1$s, accalmie vers %2$s puis reprise vers %3$s</string>
+    <string name="jours_a">15 jours à %1$s</string>
+    <string name="pourcent">%1$d %%</string>
+    <string name="matin">Matin</string>
+    <string name="apres_midi">Après-midi</string>
+    <string name="soir">Soir</string>
+    <string name="nuit">Nuit</string>
+    <string name="detail_jour">Ressenti minimal %1$s · Rafales %2$s km/h · UV %3$s</string>
+    <string name="fiabilite_moindre_modeles">À partir du %1$d : sans le modèle Météo-France, fiabilité moindre</string>
+    <string name="fiabilite_moindre">À partir du %1$d : échéance lointaine, fiabilité moindre</string>
 </resources>
