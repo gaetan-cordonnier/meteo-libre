@@ -35,6 +35,8 @@ data class Jour(
     val temperatureMin: Double? = null,
     val temperatureMax: Double? = null,
     val pluie: Double? = null,
+    /** Le cumul dépasse le seuil retenu pour l'échéance (voir docs/fiabilite.md). */
+    val pluvieux: Boolean? = null,
     val risquePluie: Int? = null,
     val vent: Double? = null,
     val rafales: Double? = null,

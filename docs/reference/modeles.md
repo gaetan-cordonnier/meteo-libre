@@ -17,3 +17,4 @@ Identifiants : MF=`meteofrance_seamless`, Auto=`best_match`, ECMWF=`ecmwf_ifs025
 - Pas de correction de biais : gain de 0,05 °C au plus.
 - Hors de France : `best_match` seul (non mesuré).
 - Rafales, UV, ressenti, codes météo : `best_match` (non mesurés).
+- Implémenté dans `core/.../data/ChoixModeles.kt` ; la table de risque change avec l'échéance. Ressenti : choix automatique, donc pas exactement cohérent avec la température moyennée.
