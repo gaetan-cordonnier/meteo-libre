@@ -7,7 +7,7 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 01 | Socle du projet | - | sonnet | fait (essai téléphone en attente) |
 | 02 | Modèles et contrats du domaine | 01 | sonnet | fait (essai téléphone en attente) |
 | 03 | Prévisions Open-Meteo | 02 | opus | à faire |
-| 04 | Codes météo | 02 | sonnet | à faire |
+| 04 | Codes météo | 02 | sonnet | fait |
 | 05 | Thème et icônes | 01 | sonnet | fait (essai téléphone en attente) |
 | 06 | Cache hors ligne | 03 | sonnet | à faire |
 | 07 | Accueil | 03 04 05 06 | sonnet | à faire |
