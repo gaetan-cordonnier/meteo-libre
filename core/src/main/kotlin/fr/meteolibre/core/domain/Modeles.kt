@@ -14,7 +14,7 @@ data class Lieu(
     val fuseau: ZoneId,
 )
 
-/** Unités : °C, mm, %, km/h, degrés. Une donnée absente vaut null. */
+/** Unités : °C, mm, %, km/h, degrés. [pluie] : cumul de l'heure précédente. Une donnée absente vaut null. */
 data class Heure(
     val instant: Instant,
     val temperature: Double? = null,

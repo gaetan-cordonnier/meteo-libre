@@ -38,6 +38,12 @@ class OpenMeteoTest {
         assertEquals(96, p.pluie.pas.size)
     }
 
+    @Test fun cumulDateDuDebutDuQuartDHeure() {
+        // Premier horodatage de la réponse : 12:15 à Paris, soit le quart d'heure commençant à 12:00.
+        val premier = succes(lire(lille, corps = fixture("lille"))).pluie.pas.first()
+        assertEquals(Instant.parse("2026-12-23T11:00:00Z"), premier.debut)
+    }
+
     @Test fun moyenneDesModelesDeLEcheance() {
         // J0 : (MF 11.5 + Auto 10.9 + ECMWF 11.1 + ICON 11.7) / 4
         val jour = succes(lire(lille, corps = fixture("lille"))).jours.first()

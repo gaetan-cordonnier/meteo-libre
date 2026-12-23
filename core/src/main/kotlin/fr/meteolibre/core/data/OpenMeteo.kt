@@ -125,7 +125,8 @@ internal fun decoder(corps: String, lieu: Lieu, releve: Instant): Previsions {
     val m = bloc("minutely_15")
     // Pluie imminente : modèle Météo-France en métropole, comme l'application officielle.
     val pas = m.temps.mapIndexed { i, t ->
-        PasPluie(Instant.ofEpochSecond(t), m.moyenne("precipitation", i, if (metropole) listOf(Modele.MF) else listOf(Modele.AUTO)))
+        // Open-Meteo donne le cumul des 15 minutes qui précèdent l'horodatage.
+        PasPluie(Instant.ofEpochSecond(t - 900), m.moyenne("precipitation", i, if (metropole) listOf(Modele.MF) else listOf(Modele.AUTO)))
     }
 
     return Previsions(lieu.copy(fuseau = fuseau), releve, heures, jours, PluieHeure(pas))

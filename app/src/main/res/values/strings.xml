@@ -24,4 +24,13 @@
     <string name="maintenant">Maint.</string>
     <string name="sources">Prévisions Open-Meteo, modèles Météo-France, ECMWF, ICON, GFS et UKMO (CC BY 4.0) · actualisé à %1$s</string>
     <string name="a_propos">Sources : Open-Meteo (CC BY 4.0) et Météo-France. Application sans publicité ni traceur.</string>
+    <string name="pluie_titre">Pluie dans l\'heure</string>
+    <string name="pluie_seche">Sec</string>
+    <string name="pluie_faible">Faible</string>
+    <string name="pluie_moderee">Modérée</string>
+    <string name="pluie_forte">Forte</string>
+    <string name="pluie_aucune">Pas de pluie dans l\'heure</string>
+    <string name="pluie_attendue">Pluie %1$s attendue vers %2$s</string>
+    <string name="pluie_jusqu_a">Pluie %1$s, fin vers %2$s</string>
+    <string name="pluie_toute_l_heure">Pluie %1$s pendant toute l\'heure</string>
 </resources>

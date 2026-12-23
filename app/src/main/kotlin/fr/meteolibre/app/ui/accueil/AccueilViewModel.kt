@@ -7,7 +7,10 @@ import fr.meteolibre.core.domain.ErreurSource
 import fr.meteolibre.core.domain.Heure
 import fr.meteolibre.core.domain.Jour
 import fr.meteolibre.core.domain.Lieu
+import fr.meteolibre.core.domain.PluieProchaine
 import fr.meteolibre.core.domain.Previsions
+import fr.meteolibre.core.domain.pluieAffichable
+import fr.meteolibre.core.domain.pluieDansLHeure
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +29,7 @@ sealed interface EtatAccueil {
         val aujourdhui: Jour?,
         val prochaines: List<Heure>,
         val erreur: ErreurSource?,
+        val pluie: PluieProchaine? = null,
     ) : EtatAccueil
 
     data class Erreur(val erreur: ErreurSource) : EtatAccueil
@@ -51,6 +55,9 @@ class AccueilViewModel(
         val instant = horloge.instant()
         val aVenir = p.heures.filter { it.instant > instant.minus(Duration.ofHours(1)) }
         val jour = instant.atZone(p.lieu.fuseau).toLocalDate()
-        return EtatAccueil.Contenu(p, aVenir.firstOrNull(), p.jours.firstOrNull { it.date == jour }, aVenir.take(24), chargement.erreur)
+        return EtatAccueil.Contenu(
+            p, aVenir.firstOrNull(), p.jours.firstOrNull { it.date == jour }, aVenir.take(24), chargement.erreur,
+            if (pluieAffichable(p.lieu)) pluieDansLHeure(p.pluie, instant) else null,
+        )
     }
 }
