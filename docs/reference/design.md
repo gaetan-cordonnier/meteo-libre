@@ -2,8 +2,8 @@
 
 | Jeton | Clair | Sombre |
 |---|---|---|
-| fond | #F3F5F2 | #0C1513 |
-| carte (rayon 18) | #FFFFFF | #16231F |
+| fond | #F3F5F2 | #141F1C |
+| carte (rayon 18) | #FFFFFF | #1F2E29 |
 | texte | #12241F | #EDF4F1 |
 | texte secondaire | #4F605B | #A9BBB5 |
 | accent | #0B6B5A | #6FD3BC |
