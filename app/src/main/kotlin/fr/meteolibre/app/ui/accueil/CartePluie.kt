@@ -49,9 +49,16 @@ private fun nom(intensite: Intensite) = stringResource(
 private fun phrase(resume: ResumePluie, fuseau: ZoneId): String = when (resume) {
     ResumePluie.Sec -> stringResource(R.string.pluie_aucune)
     is ResumePluie.Attendue -> stringResource(R.string.pluie_attendue, nom(resume.intensite).lowercase(), heure(resume.debut, fuseau))
-    is ResumePluie.EnCours -> resume.fin
-        ?.let { stringResource(R.string.pluie_jusqu_a, nom(resume.intensite).lowercase(), heure(it, fuseau)) }
-        ?: stringResource(R.string.pluie_toute_l_heure, nom(resume.intensite).lowercase())
+    is ResumePluie.EnCours -> {
+        val nom = nom(resume.intensite).lowercase()
+        val fin = resume.fin
+        val reprise = resume.reprise
+        when {
+            fin == null -> stringResource(R.string.pluie_toute_l_heure, nom)
+            reprise == null -> stringResource(R.string.pluie_jusqu_a, nom, heure(fin, fuseau))
+            else -> stringResource(R.string.pluie_reprise, nom, heure(fin, fuseau), heure(reprise, fuseau))
+        }
+    }
 }
 
 @Composable

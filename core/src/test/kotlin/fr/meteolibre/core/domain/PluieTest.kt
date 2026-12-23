@@ -25,6 +25,9 @@ class PluieTest {
         assertEquals(ResumePluie.EnCours(Intensite.FORTE, null), resume(2.5, 1.0, 1.0, 1.0, 1.0))
     }
 
+    @Test fun pluieQuiReprend() =
+        assertEquals(ResumePluie.EnCours(Intensite.FAIBLE, quart(1), quart(2)), resume(0.2, 0.0, 0.2, 0.1, 0.0))
+
     @Test fun donneesAbsentesOuIncompletes() {
         assertNull(resume(0.0, null, 0.0, 0.0, 0.0))
         assertNull(resume(0.0, 0.0, 0.0))

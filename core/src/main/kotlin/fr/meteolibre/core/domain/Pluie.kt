@@ -31,8 +31,8 @@ fun niveau(mm: Double): Double = when {
 sealed interface ResumePluie {
     data object Sec : ResumePluie
     data class Attendue(val debut: Instant, val intensite: Intensite) : ResumePluie
-    /** [fin] nulle : il pleut jusqu'au bout de la période. */
-    data class EnCours(val intensite: Intensite, val fin: Instant?) : ResumePluie
+    /** [fin] nulle : il pleut jusqu'au bout de la période. [reprise] : retour de la pluie après la fin. */
+    data class EnCours(val intensite: Intensite, val fin: Instant?, val reprise: Instant? = null) : ResumePluie
 }
 
 data class PluieProchaine(val debuts: List<Instant>, val millimetres: List<Double>, val resume: ResumePluie)
@@ -48,10 +48,11 @@ fun pluieDansLHeure(pluie: PluieHeure, maintenant: Instant): PluieProchaine? {
     val premiere = mm.indexOfFirst { intensite(it) != Intensite.SEC }
     val resume = when (premiere) {
         -1 -> ResumePluie.Sec
-        0 -> ResumePluie.EnCours(
-            intensite(mm[0]),
-            mm.indexOfFirst { intensite(it) == Intensite.SEC }.takeIf { it >= 0 }?.let { pas[it].debut },
-        )
+        0 -> {
+            val fin = mm.indexOfFirst { intensite(it) == Intensite.SEC }
+            val reprise = if (fin < 0) -1 else (fin until mm.size).firstOrNull { intensite(mm[it]) != Intensite.SEC } ?: -1
+            ResumePluie.EnCours(intensite(mm[0]), pas.getOrNull(fin)?.debut, pas.getOrNull(reprise)?.debut)
+        }
         else -> ResumePluie.Attendue(pas[premiere].debut, intensite(mm[premiere]))
     }
     return PluieProchaine(pas.map { it.debut }, mm, resume)
