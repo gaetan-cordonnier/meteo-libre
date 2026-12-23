@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+.env*
+.claude/settings.local.json
+CLAUDE.local.md
+__pycache__/
+.cache/

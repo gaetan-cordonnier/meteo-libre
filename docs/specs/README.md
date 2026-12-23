@@ -1,0 +1,29 @@
+# Specs
+
+Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilisable au quotidien après la spec 17.
+
+| N | Titre | Dépend de | Modèle | État |
+|---|---|---|---|---|
+| 01 | Socle du projet | - | sonnet | à faire |
+| 02 | Modèles et contrats du domaine | 01 | sonnet | à faire |
+| 03 | Prévisions Open-Meteo | 02 | opus | à faire |
+| 04 | Codes météo | 02 | sonnet | à faire |
+| 05 | Thème et icônes | 01 | sonnet | à faire |
+| 06 | Cache hors ligne | 03 | sonnet | à faire |
+| 07 | Accueil | 03 04 05 06 | sonnet | à faire |
+| 08 | Pluie dans l'heure | 07 | sonnet | à faire |
+| 09 | Position au lancement | 07 | sonnet | à faire |
+| 10 | Recherche et favoris | 09 | sonnet | à faire |
+| 11 | Quinze jours | 07 | sonnet | à faire |
+| 12 | Voyage | 09 10 11 | sonnet | à faire |
+| 13 | Calculs astronomiques | 02 | opus | à faire |
+| 14 | Cartes soleil et éphéméride | 07 13 | sonnet | à faire |
+| 15 | Paramètres et sources | 07 | sonnet | à faire |
+| 16 | Vigilance : données | 02 15 | opus | à faire |
+| 17 | Vigilance : écran | 16 | sonnet | à faire |
+| 18 | Radar | 07 | sonnet | à faire |
+| 19 | Satellite et carte des prévisions | 18 | sonnet | à faire |
+| 20 | Notifications | 17 | sonnet | à faire |
+| 21 | Forêts et eau | 17 | sonnet | à faire |
+| 22 | Montagne et marine | 07 | sonnet | à faire |
+| 23 | Finition et livraison | 01 à 22 | opus | à faire |
