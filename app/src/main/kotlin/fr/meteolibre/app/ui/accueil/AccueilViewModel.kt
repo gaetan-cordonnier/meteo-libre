@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 sealed interface EtatAccueil {
     data object EnCours : EtatAccueil
@@ -31,6 +32,8 @@ sealed interface EtatAccueil {
         val prochaines: List<Heure>,
         val erreur: ErreurSource?,
         val pluie: PluieProchaine? = null,
+        /** Heure du calcul, pour placer le soleil et la lune. */
+        val instant: Instant = previsions.releve,
     ) : EtatAccueil
 
     data class Erreur(val erreur: ErreurSource) : EtatAccueil
@@ -72,6 +75,7 @@ class AccueilViewModel(
         return EtatAccueil.Contenu(
             p, aVenir.firstOrNull(), p.jours.firstOrNull { it.date == jour }, aVenir.take(24), chargement.erreur,
             if (pluieAffichable(p.lieu)) pluieDansLHeure(p.pluie, instant) else null,
+            instant,
         )
     }
 }

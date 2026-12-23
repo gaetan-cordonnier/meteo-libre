@@ -88,6 +88,8 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
         Bandeau(etat)
         BandeHoraire(etat, fuseau)
         etat.pluie?.let { CartePluie(it, fuseau) }
+        CarteSoleil(etat.previsions.lieu, etat.instant)
+        CarteEphemeride(etat.previsions.lieu, etat.instant)
         Text(
             stringResource(R.string.sources, releve),
             Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,

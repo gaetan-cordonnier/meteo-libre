@@ -62,4 +62,12 @@
     <string name="heure_locale">Heure locale %1$s</string>
     <string name="vigilance_hors_metropole">La vigilance Météo-France ne couvre que la métropole</string>
     <string name="ouvrir_meteoalarm">Voir les alertes sur meteoalarm.org</string>
+    <string name="lever">Lever du soleil</string>
+    <string name="coucher">Coucher du soleil</string>
+    <string name="aube">Aube</string>
+    <string name="midi_solaire">Midi solaire</string>
+    <string name="crepuscule">Crépuscule</string>
+    <string name="graphe_soleil">Position du soleil et de la lune</string>
+    <string name="ephemeride">Éphéméride</string>
+    <string name="fete">Fête : %1$s</string>
 </resources>
