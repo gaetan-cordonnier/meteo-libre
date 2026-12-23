@@ -31,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -96,6 +98,13 @@ class MainActivity : ComponentActivity() {
                 Theme.SYSTEME -> isSystemInDarkTheme()
                 Theme.CLAIR -> false
                 Theme.SOMBRE -> true
+            }
+            // L'heure et la batterie doivent rester lisibles quel que soit le thème choisi.
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !sombre
+                    isAppearanceLightNavigationBars = !sombre
+                }
             }
             MeteoLibreTheme(sombre) {
                 var page by rememberSaveable { mutableStateOf<Page?>(null) }
