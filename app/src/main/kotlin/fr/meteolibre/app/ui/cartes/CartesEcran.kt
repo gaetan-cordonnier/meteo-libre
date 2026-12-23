@@ -69,7 +69,7 @@ private const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
 private enum class Vue(val nom: Int, val zoom: Double) {
     RADAR(R.string.carte_radar, 6.0),
     SATELLITE(R.string.carte_satellite, 4.5),
-    PREVISIONS(R.string.carte_previsions, 4.6),
+    PREVISIONS(R.string.carte_previsions, 4.1),
 }
 
 private sealed interface Donnees {
@@ -181,7 +181,7 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
     LaunchedEffect(carte, lieu, vue) {
         carte?.cameraPosition = CameraPosition.Builder()
             // La carte des prévisions montre la France entière.
-            .target(if (vue == Vue.PREVISIONS || lieu == null) LatLng(46.5, 2.5) else LatLng(lieu.latitude, lieu.longitude))
+            .target(if (vue == Vue.PREVISIONS || lieu == null) LatLng(46.5, 2.2) else LatLng(lieu.latitude, lieu.longitude))
             .zoom(vue.zoom).build()
     }
     // Le style est rechargé quand les données changent : c'est la façon la plus sûre d'ôter les anciennes couches.
@@ -211,7 +211,10 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
 private fun ajouterTuiles(style: Style, id: String, tuiles: String, zoomMaximal: Int, opacite: Float) {
     val jeu = TileSet("2.2.0", tuiles).apply { maxZoom = zoomMaximal.toFloat() }
     style.addSource(RasterSource(id, jeu, 256))
-    style.addLayer(RasterLayer(id, id).withProperties(PropertyFactory.rasterOpacity(opacite)))
+    val couche = RasterLayer(id, id).withProperties(PropertyFactory.rasterOpacity(opacite))
+    // Sous les frontières et les noms, pour savoir où l'on regarde.
+    val repere = style.layers.firstOrNull { it.id.startsWith("boundary") }
+    if (repere == null) style.addLayer(couche) else style.addLayerBelow(couche, repere.id)
 }
 
 private fun image(contexte: Context, icone: Icone): Bitmap {
@@ -228,7 +231,7 @@ private fun ajouterVilles(contexte: Context, style: Style, villes: List<TempsVil
     val points = villes.map { v ->
         Feature.fromGeometry(Point.fromLngLat(v.ville.longitude, v.ville.latitude)).apply {
             addStringProperty("icone", temps(v.codeMeteo, v.estJour).icone.name)
-            addStringProperty("texte", "${v.ville.nom} ${degres(v.temperature)}")
+            addStringProperty("texte", "${v.ville.nom}\n${degres(v.temperature)}")
         }
     }
     style.addSource(GeoJsonSource("villes", FeatureCollection.fromFeatures(points)))
@@ -236,10 +239,13 @@ private fun ajouterVilles(contexte: Context, style: Style, villes: List<TempsVil
         SymbolLayer("villes", "villes").withProperties(
             PropertyFactory.iconImage("{icone}"),
             PropertyFactory.iconAllowOverlap(true),
+            // Aucune ville ne doit disparaître parce que son nom en touche un autre.
+            PropertyFactory.textAllowOverlap(true),
+            PropertyFactory.textIgnorePlacement(true),
             PropertyFactory.textField("{texte}"),
             PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
             PropertyFactory.textSize(13f),
-            PropertyFactory.textOffset(arrayOf(0f, 1.9f)),
+            PropertyFactory.textOffset(arrayOf(0f, 2.4f)),
             PropertyFactory.textHaloColor("#FFFFFF"),
             PropertyFactory.textHaloWidth(1.5f),
         ),

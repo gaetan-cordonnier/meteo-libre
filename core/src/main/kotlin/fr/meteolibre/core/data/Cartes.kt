@@ -34,7 +34,7 @@ data class VilleCarte(val nom: String, val latitude: Double, val longitude: Doub
 
 val GRANDES_VILLES = listOf(
     VilleCarte("Lille", 50.63, 3.06), VilleCarte("Paris", 48.86, 2.35), VilleCarte("Strasbourg", 48.57, 7.75),
-    VilleCarte("Brest", 48.39, -4.49), VilleCarte("Nantes", 47.22, -1.55), VilleCarte("Clermont-Ferrand", 45.78, 3.09),
+    VilleCarte("Brest", 48.39, -4.49), VilleCarte("Nantes", 47.22, -1.55), VilleCarte("Clermont", 45.78, 3.09),
     VilleCarte("Lyon", 45.76, 4.84), VilleCarte("Bordeaux", 44.84, -0.58), VilleCarte("Toulouse", 43.60, 1.44),
     VilleCarte("Marseille", 43.30, 5.37), VilleCarte("Nice", 43.70, 7.27), VilleCarte("Ajaccio", 41.93, 8.74),
 )
