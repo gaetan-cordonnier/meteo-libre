@@ -1,30 +1,163 @@
 package fr.meteolibre.app.ui.vigilance
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import fr.meteolibre.app.R
+import fr.meteolibre.app.ui.dateLongue
+import fr.meteolibre.app.ui.heure
+import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.app.ui.theme.teinte
+import fr.meteolibre.core.domain.Couleur
+import fr.meteolibre.core.domain.ErreurSource
+import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.Modules
+import fr.meteolibre.core.domain.PeriodeVigilance
+import java.time.Instant
 
-/** En attendant la spec 17 : explique ce qui existe pour le lieu affiché. */
+@StringRes
+private fun nomCouleur(couleur: Couleur): Int = when (couleur) {
+    Couleur.VERT -> R.string.vert
+    Couleur.JAUNE -> R.string.jaune
+    Couleur.ORANGE -> R.string.orange
+    Couleur.ROUGE -> R.string.rouge
+}
+
+/** Numéros de l'API Vigilance, repris des intégrations communautaires (pas de table officielle trouvée). */
+@StringRes
+private fun nomPhenomene(type: Int): Int = when (type) {
+    1 -> R.string.phenomene_vent
+    2 -> R.string.phenomene_pluie_inondation
+    3 -> R.string.phenomene_orages
+    4 -> R.string.phenomene_crues
+    5 -> R.string.phenomene_neige
+    6 -> R.string.phenomene_canicule
+    7 -> R.string.phenomene_froid
+    8 -> R.string.phenomene_avalanches
+    9 -> R.string.phenomene_vagues
+    else -> R.string.phenomene_autre
+}
+
+/** Jaune et orange sont clairs : texte sombre pour rester lisible. */
+private fun surCouleur(couleur: Couleur) =
+    if (couleur == Couleur.JAUNE || couleur == Couleur.ORANGE) Color(0xFF12241F) else Color.White
+
+/** Bandeau de l'accueil, seulement à partir du jaune. */
 @Composable
-fun VigilanceEcran(modules: Modules, modifier: Modifier = Modifier) {
-    val liens = LocalUriHandler.current
-    Column(modifier.fillMaxSize().padding(marge), Arrangement.Center, Alignment.CenterHorizontally) {
+fun BandeauVigilance(etat: EtatVigilance, ouvrir: () -> Unit, modifier: Modifier = Modifier) {
+    val contenu = etat as? EtatVigilance.Contenu ?: return
+    val periode = contenu.vigilance.periodes.first()
+    if (periode.couleur == Couleur.VERT) return
+    val noms = periode.phenomenes.filter { it.couleur == periode.couleur }
+        .map { stringResource(nomPhenomene(it.type)).lowercase() }.joinToString(", ")
+    Row(
+        modifier.fillMaxWidth().background(periode.couleur.teinte(), MaterialTheme.shapes.medium)
+            .clickable(onClick = ouvrir).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
         Text(
-            stringResource(if (modules.servicesFrancais) R.string.bientot else R.string.vigilance_hors_metropole),
-            textAlign = TextAlign.Center,
+            stringResource(R.string.vigilance_bandeau, stringResource(nomCouleur(periode.couleur)).lowercase(), noms),
+            Modifier.weight(1f), color = surCouleur(periode.couleur), fontWeight = FontWeight.Bold,
         )
+        Text("(${contenu.vigilance.departement}) ›", color = surCouleur(periode.couleur))
+    }
+}
+
+@Composable
+private fun Periode(periode: PeriodeVigilance, lieu: Lieu) {
+    val jour = periode.debut.atZone(lieu.fuseau).toLocalDate()
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
+            Text(dateLongue(jour), fontWeight = FontWeight.Bold)
+            val actifs = periode.phenomenes.filter { it.couleur != Couleur.VERT }
+            if (actifs.isEmpty()) Pastille(Couleur.VERT, stringResource(R.string.vigilance_aucune))
+            actifs.forEach { Pastille(it.couleur, stringResource(nomPhenomene(it.type))) }
+        }
+    }
+}
+
+/** La couleur est toujours doublée de son nom. */
+@Composable
+private fun Pastille(couleur: Couleur, texte: String) =
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        Text(texte, Modifier.weight(1f))
+        Text(
+            stringResource(nomCouleur(couleur)),
+            Modifier.background(couleur.teinte(), MaterialTheme.shapes.small).padding(horizontal = 10.dp, vertical = 4.dp),
+            color = surCouleur(couleur), fontWeight = FontWeight.Bold,
+        )
+    }
+
+@Composable
+fun VigilanceEcran(
+    etat: EtatVigilance,
+    lieu: Lieu,
+    modules: Modules,
+    saisirCle: () -> Unit,
+    actualiser: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val liens = LocalUriHandler.current
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(marge),
+        Arrangement.spacedBy(espacement), Alignment.CenterHorizontally,
+    ) {
+        when (etat) {
+            EtatVigilance.Indisponible ->
+                Text(stringResource(R.string.vigilance_hors_metropole), textAlign = TextAlign.Center)
+            EtatVigilance.EnCours -> Text(stringResource(R.string.chargement_vigilance))
+            EtatVigilance.SansCle -> {
+                Text(stringResource(R.string.vigilance_sans_cle), textAlign = TextAlign.Center)
+                TextButton(saisirCle) { Text(stringResource(R.string.saisir_cle)) }
+            }
+            is EtatVigilance.Erreur -> {
+                Text(stringResource(R.string.vigilance_inconnue), textAlign = TextAlign.Center)
+                TextButton(actualiser) { Text(stringResource(R.string.reessayer)) }
+            }
+            is EtatVigilance.Contenu -> {
+                val releve: Instant = etat.vigilance.releve
+                if (etat.erreur != null) Text(stringResource(R.string.vigilance_ancienne), textAlign = TextAlign.Center)
+                etat.vigilance.periodes.forEach { Periode(it, lieu) }
+                Text(
+                    stringResource(
+                        R.string.vigilance_releve,
+                        dateLongue(releve.atZone(lieu.fuseau).toLocalDate()), heure(releve, lieu.fuseau),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                TextButton(actualiser) { Text(stringResource(R.string.actualiser)) }
+            }
+        }
+        if (modules.servicesFrancais) {
+            TextButton({ liens.openUri("https://vigilance.meteofrance.fr") }) { Text(stringResource(R.string.ouvrir_vigilance)) }
+        }
         if (modules.meteoalarm) {
             TextButton({ liens.openUri("https://www.meteoalarm.org") }) { Text(stringResource(R.string.ouvrir_meteoalarm)) }
         }

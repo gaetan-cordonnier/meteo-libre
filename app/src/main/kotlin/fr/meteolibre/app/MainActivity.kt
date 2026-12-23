@@ -57,9 +57,12 @@ import fr.meteolibre.app.ui.villes.LieuViewModel
 import fr.meteolibre.app.ui.villes.Selection
 import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
+import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
+import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
 import fr.meteolibre.core.domain.modules
 import fr.meteolibre.core.data.DepotPrevisions
+import fr.meteolibre.core.data.DepotVigilance
 import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.data.HttpJdk
 import fr.meteolibre.core.data.OpenMeteo
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
         val fichierVilles = File(filesDir, "villes.json")
         val stockageReglages = StockageReglages(File(filesDir, "reglages.json"))
         val coffre = Coffre(applicationContext)
+        val vigilances = DepotVigilance(http, coffre::lire, File(filesDir, "vigilance"))
         setContent {
             val reglages = viewModel { ReglagesViewModel(stockageReglages, coffre) }
             val etatReglages by reglages.etat.collectAsStateWithLifecycle()
@@ -103,6 +107,7 @@ class MainActivity : ComponentActivity() {
                     viewModel { AccueilViewModel(depot::charger) },
                     viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) },
                     localisation,
+                    viewModel { VigilanceViewModel(vigilances::charger) },
                     { page = it },
                 ) tempsFavori@{ lieu ->
                     val chargement = depot.charger(lieu)
@@ -121,6 +126,7 @@ private fun Application(
     accueil: AccueilViewModel,
     lieux: LieuViewModel,
     localisation: Localisation,
+    vigilance: VigilanceViewModel,
     ouvrir: (Page) -> Unit,
     tempsActuel: suspend (Lieu) -> TempsFavori?,
 ) {
@@ -145,6 +151,10 @@ private fun Application(
 
     val lieu = selection.lieuAffiche()
     LaunchedEffect(lieu) { lieu?.let(accueil::afficher) }
+    val etatVigilance by vigilance.etat.collectAsStateWithLifecycle()
+    LaunchedEffect(lieu) { vigilance.afficher(lieu) }
+    // Au retour des paramètres ou de l'arrière-plan : la clé ou la carte ont pu changer.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vigilance.afficher(lieu) }
 
     fun maPosition() {
         if (localisation.autorisee()) lieux.suivrePosition()
@@ -180,7 +190,9 @@ private fun Application(
     ) { modifier ->
         when (onglet) {
             Onglet.AUJOURDHUI -> when {
-                lieu != null -> AccueilEcran(etat, { accueil.actualiser(forcer = true) }, modifier)
+                lieu != null -> AccueilEcran(etat, { accueil.actualiser(forcer = true); vigilance.afficher(lieu, forcer = true) }, modifier) {
+                    BandeauVigilance(etatVigilance, { onglet = Onglet.VIGILANCE })
+                }
                 initial is LieuInitial.Aucun -> SansLieu(initial.raison, ::maPosition, { onglet = Onglet.VILLES }, modifier)
                 else -> Column(modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
                     CircularProgressIndicator()
@@ -191,7 +203,10 @@ private fun Application(
                 is EtatAccueil.Contenu -> JoursEcran(e.previsions, LocalDate.now(e.previsions.lieu.fuseau), modifier)
                 else -> AccueilEcran(e, { accueil.actualiser(forcer = true) }, modifier)
             }
-            Onglet.VIGILANCE -> if (lieu != null) VigilanceEcran(modules(lieu), modifier)
+            Onglet.VIGILANCE -> if (lieu != null) VigilanceEcran(
+                    etatVigilance, lieu, modules(lieu), { ouvrir(Page.PARAMETRES) },
+                    { vigilance.afficher(lieu, forcer = true) }, modifier,
+                )
                 else SansLieu(RaisonSansPosition.INDISPONIBLE, ::maPosition, { onglet = Onglet.VILLES }, modifier)
             Onglet.VILLES -> VillesEcran(
                 villes, lieux, tempsActuel, ::maPosition,

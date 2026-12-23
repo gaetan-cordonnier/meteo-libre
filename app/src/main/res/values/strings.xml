@@ -88,4 +88,27 @@
     <string name="coller">Coller</string>
     <string name="effacer">Effacer</string>
     <string name="attributions">Prévisions : Open-Meteo (CC BY 4.0), à partir des modèles de Météo-France, ECMWF, DWD, NOAA et Met Office.\nVigilance : Météo-France (Licence Ouverte).\nCommunes : geo.api.gouv.fr.\nAstronomie : calculée sur le téléphone.\n\nApplication sans publicité ni traceur.</string>
+    <string name="vert">Vert</string>
+    <string name="jaune">Jaune</string>
+    <string name="orange">Orange</string>
+    <string name="rouge">Rouge</string>
+    <string name="phenomene_vent">Vent violent</string>
+    <string name="phenomene_pluie_inondation">Pluie-inondation</string>
+    <string name="phenomene_orages">Orages</string>
+    <string name="phenomene_crues">Crues</string>
+    <string name="phenomene_neige">Neige-verglas</string>
+    <string name="phenomene_canicule">Canicule</string>
+    <string name="phenomene_froid">Grand froid</string>
+    <string name="phenomene_avalanches">Avalanches</string>
+    <string name="phenomene_vagues">Vagues-submersion</string>
+    <string name="phenomene_autre">Autre phénomène</string>
+    <string name="vigilance_bandeau">Vigilance %1$s : %2$s</string>
+    <string name="vigilance_aucune">Pas de vigilance particulière</string>
+    <string name="chargement_vigilance">Chargement de la vigilance</string>
+    <string name="vigilance_sans_cle">La vigilance demande une clé Météo-France valide, gratuite.</string>
+    <string name="saisir_cle">Saisir la clé</string>
+    <string name="vigilance_inconnue">Vigilance inconnue : impossible de joindre Météo-France</string>
+    <string name="vigilance_ancienne">Non actualisée : vérifiez sur le site officiel</string>
+    <string name="vigilance_releve">Publiée par Météo-France le %1$s à %2$s</string>
+    <string name="ouvrir_vigilance">Voir sur vigilance.meteofrance.fr</string>
 </resources>

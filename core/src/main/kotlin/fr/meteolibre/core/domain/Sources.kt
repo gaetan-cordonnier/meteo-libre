@@ -17,10 +17,6 @@ interface SourcePrevisions {
     suspend fun previsions(lieu: Lieu): Resultat<Previsions>
 }
 
-interface SourceVigilance {
-    suspend fun vigilance(departement: String): Resultat<Vigilance>
-}
-
 interface SourceLieux {
     suspend fun chercher(texte: String): Resultat<List<Lieu>>
 }

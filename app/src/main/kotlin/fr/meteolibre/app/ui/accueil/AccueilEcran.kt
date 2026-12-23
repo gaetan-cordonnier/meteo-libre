@@ -54,7 +54,12 @@ private fun ErreurSource.message(): Int = when (this) {
 }
 
 @Composable
-fun AccueilEcran(etat: EtatAccueil, actualiser: () -> Unit, modifier: Modifier = Modifier) {
+fun AccueilEcran(
+    etat: EtatAccueil,
+    actualiser: () -> Unit,
+    modifier: Modifier = Modifier,
+    enTete: @Composable () -> Unit = {},
+) {
     when (etat) {
         EtatAccueil.EnCours -> Box(modifier.fillMaxSize(), Alignment.Center) {
             val description = stringResource(R.string.chargement)
@@ -66,12 +71,12 @@ fun AccueilEcran(etat: EtatAccueil, actualiser: () -> Unit, modifier: Modifier =
             Text(stringResource(etat.erreur.message()))
             TextButton(actualiser) { Text(stringResource(R.string.reessayer)) }
         }
-        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier)
+        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier, enTete)
     }
 }
 
 @Composable
-private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier) {
+private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit) {
     val fuseau = etat.previsions.lieu.fuseau
     val releve = heure(etat.previsions.releve, fuseau)
     Column(
@@ -86,6 +91,7 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
                     .padding(12.dp),
             )
         }
+        enTete()
         Bandeau(etat)
         BandeHoraire(etat, fuseau)
         etat.pluie?.let { CartePluie(it, fuseau) }
