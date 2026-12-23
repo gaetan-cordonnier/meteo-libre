@@ -183,7 +183,9 @@ fun VigilanceEcran(
                 Text(
                     stringResource(
                         R.string.vigilance_releve,
-                        dateLongue(releve.atZone(lieu.fuseau).toLocalDate()), heure(releve, lieu.fuseau),
+                        dateLongue(releve.atZone(lieu.fuseau).toLocalDate()).replaceFirstChar(Char::lowercase),
+                        // Espaces insécables : « 10 h 00 » ne se coupe pas.
+                        heure(releve, lieu.fuseau).replace(' ', '\u00A0'),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                 )
