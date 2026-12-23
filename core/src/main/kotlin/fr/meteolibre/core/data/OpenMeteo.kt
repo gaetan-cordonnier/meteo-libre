@@ -38,6 +38,10 @@ class OpenMeteo(private val http: Http, private val horloge: Clock = Clock.syste
     override suspend fun previsions(lieu: Lieu): Resultat<Previsions> =
         http.lire(url(lieu)) { decoder(it, lieu, horloge.instant()) }
 
+    /** Réponse brute, rendue seulement si elle se décode. */
+    internal suspend fun telecharger(lieu: Lieu, releve: Instant): Resultat<Pair<String, Previsions>> =
+        http.lire(url(lieu)) { it to decoder(it, lieu, releve) }
+
     internal fun url(lieu: Lieu): String {
         val modeles = if (lieu.enMetropole) Modele.entries else listOf(Modele.AUTO)
         return "https://api.open-meteo.com/v1/forecast?latitude=${lieu.latitude}&longitude=${lieu.longitude}" +
