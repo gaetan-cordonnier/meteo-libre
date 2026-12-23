@@ -9,8 +9,11 @@ import fr.meteolibre.core.domain.Jour
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.PluieHeure
 import fr.meteolibre.core.domain.Previsions
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -63,6 +66,18 @@ class AccueilViewModelTest {
         reponse = Chargement(previsions)
         m.actualiser()
         assert(m.etat.value is EtatAccueil.Contenu)
+    }
+
+    @Test fun positionLegerementDeplaceeSansEcranDeChargement() {
+        val m = modele { Chargement(previsions) }
+        m.afficher(lille)
+        val vus = mutableListOf<EtatAccueil>()
+        val suivi = CoroutineScope(Dispatchers.Main).launch { m.etat.toList(vus) }
+        m.afficher(lille.copy(latitude = 50.64))
+        assert(EtatAccueil.EnCours !in vus)
+        m.afficher(lille.copy(nom = "Arras", latitude = 50.29))
+        assert(EtatAccueil.EnCours in vus)
+        suivi.cancel()
     }
 
     @Test fun horsLigneAvecCache() {

@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.abs
 
 private const val TAILLE_HISTORIQUE = 8
 
@@ -34,7 +35,12 @@ private data class Contenu(
 )
 
 /** Deux résultats de recherche désignent la même ville, même si leurs coordonnées diffèrent un peu. */
-fun Lieu.memeVille(autre: Lieu) = nom == autre.nom && pays == autre.pays && departement == autre.departement
+fun Lieu.memeVille(autre: Lieu) =
+    nom == autre.nom && pays == autre.pays && departement == autre.departement && proche(autre, 0.2)
+
+/** [ecart] en degrés. Des villes homonymes d'un même pays sont bien plus éloignées. */
+fun Lieu.proche(autre: Lieu, ecart: Double) =
+    abs(latitude - autre.latitude) < ecart && abs(longitude - autre.longitude) < ecart
 
 /** Favoris, historique et dernière position, dans un seul petit fichier. */
 class Villes(private val fichier: File) {

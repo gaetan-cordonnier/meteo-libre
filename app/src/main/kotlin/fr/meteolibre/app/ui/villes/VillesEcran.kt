@@ -2,6 +2,7 @@ package fr.meteolibre.app.ui.villes
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -32,11 +34,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.IconeMeteo
 import fr.meteolibre.app.ui.degres
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.Heure
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.temps
@@ -45,16 +50,21 @@ import java.util.Locale
 private fun Lieu.precision(): String =
     departement?.let { "($it)" } ?: Locale.Builder().setRegion(pays).build().getDisplayCountry(Locale.FRANCE)
 
+/** [releve] n'est montré que si l'actualisation a échoué. */
+data class TempsFavori(val heure: Heure, val releveAncien: String?)
+
 @Composable
 fun VillesEcran(
     etat: EtatVilles,
     modele: LieuViewModel,
-    tempsActuel: suspend (Lieu) -> Heure?,
+    tempsActuel: suspend (Lieu) -> TempsFavori?,
     maPosition: () -> Unit,
     choisi: (Lieu) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var tri by remember { mutableStateOf(false) }
+    var reprises by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reprises++ }
     LazyColumn(modifier.fillMaxSize().padding(horizontal = marge), verticalArrangement = Arrangement.spacedBy(espacement)) {
         item {
             OutlinedTextField(
@@ -69,7 +79,7 @@ fun VillesEcran(
             if (etat.resultats?.isEmpty() == true) item { Text(stringResource(R.string.aucune_ville)) }
             items(etat.resultats.orEmpty()) { lieu ->
                 CarteVille(lieu, onClick = { choisi(lieu) }) {
-                    Favori(modele.estFavori(lieu)) { modele.basculerFavori(lieu) }
+                    Favori(etat.favoris.any { it.memeVille(lieu) }) { modele.basculerFavori(lieu) }
                 }
             }
         } else {
@@ -86,16 +96,19 @@ fun VillesEcran(
                 }
             }
             items(etat.favoris, key = { "${it.nom}|${it.pays}|${it.departement}" }) { lieu ->
-                val actuel by produceState<Heure?>(null, lieu) { value = tempsActuel(lieu) }
+                val actuel by produceState<TempsFavori?>(null, lieu, reprises) { value = tempsActuel(lieu) }
                 CarteVille(lieu, onClick = { choisi(lieu) }) {
                     if (tri) {
                         TextButton({ modele.deplacerFavori(lieu, -1) }) { Text(stringResource(R.string.monter)) }
                         TextButton({ modele.deplacerFavori(lieu, 1) }) { Text(stringResource(R.string.descendre)) }
                         Favori(true) { modele.basculerFavori(lieu) }
                     } else {
-                        actuel?.let {
-                            IconeMeteo(temps(it.codeMeteo, it.estJour ?: true), Modifier.size(44.dp))
-                            Text(degres(it.temperature), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        actuel?.let { (heure, releveAncien) ->
+                            IconeMeteo(temps(heure.codeMeteo, heure.estJour ?: true), Modifier.size(44.dp))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(degres(heure.temperature), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                releveAncien?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
+                            }
                         }
                     }
                 }
@@ -119,7 +132,7 @@ private fun CarteVille(lieu: Lieu, onClick: () -> Unit, fin: @Composable () -> U
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f)) {
                 Text(lieu.nom, fontWeight = FontWeight.Bold)
                 Text(lieu.precision(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

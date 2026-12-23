@@ -43,6 +43,17 @@ class GeocodageTest {
         assertEquals(1, lieux(chercher(geocodage(doublon, monde))).size)
     }
 
+    @Test fun homonymesEloignesConserves() {
+        val monde = """{"results":[{"name":"Springfield","latitude":39.8,"longitude":-89.6,"country_code":"US"},
+            {"name":"Springfield","latitude":37.2,"longitude":-93.3,"country_code":"US"}]}"""
+        assertEquals(2, lieux(chercher(geocodage("[]", monde))).size)
+    }
+
+    @Test fun villesFrancaisesDeSecours() {
+        val monde = """{"results":[{"name":"Lille","latitude":50.6,"longitude":3.0,"country_code":"FR"}]}"""
+        assertEquals("FR", lieux(chercher(geocodage(null, monde))).single().pays)
+    }
+
     @Test fun uneSourceEnPanne() {
         assertEquals("ES", lieux(chercher(geocodage(null, fixture("monde")))).first().pays)
         assertEquals(Resultat.Echec(ErreurSource.Reseau), chercher(geocodage(null, null)))

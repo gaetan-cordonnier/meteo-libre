@@ -36,13 +36,14 @@ import fr.meteolibre.app.ui.theme.MeteoLibreTheme
 import fr.meteolibre.app.ui.villes.Favori
 import fr.meteolibre.app.ui.villes.LieuViewModel
 import fr.meteolibre.app.ui.villes.Selection
+import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
 import fr.meteolibre.core.data.DepotPrevisions
 import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.data.HttpJdk
 import fr.meteolibre.core.data.OpenMeteo
 import fr.meteolibre.core.data.Villes
-import fr.meteolibre.core.domain.Heure
+import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.LieuInitial
 import fr.meteolibre.core.domain.RaisonSansPosition
@@ -65,9 +66,12 @@ class MainActivity : ComponentActivity() {
                     viewModel { AccueilViewModel(depot::charger) },
                     viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) },
                     localisation,
-                ) { lieu ->
-                    val maintenant = Instant.now()
-                    depot.charger(lieu).previsions?.heures?.firstOrNull { it.instant > maintenant.minus(Duration.ofHours(1)) }
+                ) tempsFavori@{ lieu ->
+                    val chargement = depot.charger(lieu)
+                    val previsions = chargement.previsions ?: return@tempsFavori null
+                    val limite = Instant.now().minus(Duration.ofHours(1))
+                    val actuelle = previsions.heures.firstOrNull { it.instant > limite } ?: return@tempsFavori null
+                    TempsFavori(actuelle, chargement.erreur?.let { heure(previsions.releve, previsions.lieu.fuseau) })
                 }
             }
         }
@@ -79,7 +83,7 @@ private fun Application(
     accueil: AccueilViewModel,
     lieux: LieuViewModel,
     localisation: Localisation,
-    tempsActuel: suspend (Lieu) -> Heure?,
+    tempsActuel: suspend (Lieu) -> TempsFavori?,
 ) {
     var onglet by rememberSaveable { mutableStateOf(Onglet.AUJOURDHUI) }
     var demandee by rememberSaveable { mutableStateOf(false) }
@@ -124,8 +128,7 @@ private fun Application(
         sousTitre = sousTitre.takeIf { onglet == Onglet.AUJOURDHUI },
         actions = {
             if (onglet == Onglet.AUJOURDHUI && lieu != null) {
-                // villes.favoris est lu pour que le cœur se mette à jour.
-                Favori(villes.favoris.isNotEmpty() && lieux.estFavori(lieu)) { lieux.basculerFavori(lieu) }
+                Favori(villes.favoris.any { it.memeVille(lieu) }) { lieux.basculerFavori(lieu) }
             }
         },
     ) { modifier ->

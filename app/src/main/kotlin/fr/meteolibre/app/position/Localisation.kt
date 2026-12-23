@@ -6,8 +6,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Looper
 import fr.meteolibre.core.data.Geocodage
@@ -53,7 +55,14 @@ class Localisation(private val contexte: Context, private val geocodage: Geocoda
                 suite.invokeOnCancellation { annulation.cancel() }
                 service.getCurrentLocation(fournisseur, annulation, contexte.mainExecutor) { suite.resume(it) }
             } else {
-                val ecouteur = android.location.LocationListener { suite.resume(it) }
+                // Avant Android 11, ces trois méthodes n'ont pas d'implémentation par défaut.
+                val ecouteur = object : LocationListener {
+                    override fun onLocationChanged(position: Location) = suite.resume(position)
+                    override fun onProviderEnabled(provider: String) = Unit
+                    override fun onProviderDisabled(provider: String) = Unit
+                    @Deprecated("Requis avant Android 10")
+                    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+                }
                 suite.invokeOnCancellation { service.removeUpdates(ecouteur) }
                 @Suppress("DEPRECATION")
                 service.requestSingleUpdate(fournisseur, ecouteur, Looper.getMainLooper())

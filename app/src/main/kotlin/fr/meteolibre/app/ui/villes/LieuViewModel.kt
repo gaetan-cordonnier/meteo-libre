@@ -3,6 +3,8 @@ package fr.meteolibre.app.ui.villes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.meteolibre.core.data.Villes
+import fr.meteolibre.core.data.memeVille
+import fr.meteolibre.core.data.proche
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.LieuInitial
 import fr.meteolibre.core.domain.PositionDatee
@@ -78,7 +80,10 @@ class LieuViewModel(
             villes.dernierePosition?.let { _selection.value = Selection.DePosition(LieuInitial.Actuel(it.lieu)) }
                 ?: run { _selection.value = Selection.EnCours }
             val permise = autorisee()
-            val actuelle = if (permise) localiser() else null
+            val connue = villes.dernierePosition?.lieu
+            // À quelques centaines de mètres près, on garde les mêmes coordonnées, donc le même cache.
+            val actuelle = (if (permise) localiser() else null)
+                ?.let { if (connue != null && connue.memeVille(it) && connue.proche(it, 0.02)) connue else it }
             actuelle?.let { villes.retenirPosition(PositionDatee(it, horloge.instant())) }
             _selection.value = Selection.DePosition(lieuInitial(permise, actuelle, villes.dernierePosition))
         }

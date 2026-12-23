@@ -62,9 +62,11 @@ class Geocodage(private val http: Http) : SourceLieux {
         )
         if (france is Resultat.Echec && monde is Resultat.Echec) return france
         val communes = (france as? Resultat.Succes)?.valeur.orEmpty()
-        // Les communes françaises viennent de la première source, qui donne le département.
-        val villes = (monde as? Resultat.Succes)?.valeur.orEmpty().filter { it.pays != "FR" }
-        return Resultat.Succes((communes + villes).distinctBy { Triple(it.nom, it.pays, it.departement) })
+        // Si la première source répond, c'est elle qui donne les communes françaises et leur département.
+        val villes = (monde as? Resultat.Succes)?.valeur.orEmpty().filter { france is Resultat.Echec || it.pays != "FR" }
+        val uniques = mutableListOf<Lieu>()
+        (communes + villes).forEach { lieu -> if (uniques.none { it.memeVille(lieu) }) uniques += lieu }
+        return Resultat.Succes(uniques)
     }
 
     /** Commune française à cet endroit ; liste vide hors de France. */

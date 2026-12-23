@@ -3,6 +3,7 @@ package fr.meteolibre.app.ui.accueil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.meteolibre.core.data.Chargement
+import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.ErreurSource
 import fr.meteolibre.core.domain.Heure
 import fr.meteolibre.core.domain.Jour
@@ -45,11 +46,13 @@ class AccueilViewModel(
     private var lieu: Lieu? = null
 
     fun afficher(nouveau: Lieu) {
-        if (nouveau != lieu) {
+        val ancien = lieu
+        if (nouveau != ancien) {
             lieu = nouveau
             enCours?.cancel()
             enCours = null
-            _etat.value = EtatAccueil.EnCours
+            // La même ville, un peu déplacée : on garde l'affichage pendant l'actualisation.
+            if (ancien == null || !ancien.memeVille(nouveau)) _etat.value = EtatAccueil.EnCours
         }
         actualiser()
     }
