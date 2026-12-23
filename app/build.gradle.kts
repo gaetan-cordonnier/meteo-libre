@@ -27,5 +27,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.compose.preview)
+    debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)
 }
