@@ -61,6 +61,8 @@ import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
 import fr.meteolibre.app.ui.themes.EauEcran
 import fr.meteolibre.app.ui.themes.ForetsEcran
+import fr.meteolibre.app.ui.themes.MarineEcran
+import fr.meteolibre.app.ui.themes.MontagneEcran
 import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
 import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
@@ -114,6 +116,8 @@ class MainActivity : ComponentActivity() {
                             Page.SOURCES -> SourcesEcran(modifier)
                             Page.FORETS -> ForetsEcran(conteneur.forets, { page = Page.PARAMETRES }, modifier)
                             Page.EAU -> if (lieu != null) EauEcran(conteneur.eau, lieu, modifier)
+                            Page.MONTAGNE -> MontagneEcran(conteneur.montagne, lieu, { page = Page.PARAMETRES }, modifier)
+                            Page.MARINE -> if (lieu != null) MarineEcran(conteneur.mer, lieu, modifier)
                         }
                     }
                 } else memoire.SaveableStateProvider("principal") { Application(
@@ -198,8 +202,9 @@ private fun Application(
         },
         entrees = buildList {
             // Services propres à la France : masqués ailleurs.
-            if (lieu != null && modules(lieu).servicesFrancais) {
-                Page.entries.filter { it.france }.forEach { add(it.titre to { ouvrir(it) }) }
+            if (lieu != null) {
+                val france = modules(lieu).servicesFrancais
+                Page.entries.filter { it == Page.MARINE || (france && it.france) }.forEach { add(it.titre to { ouvrir(it) }) }
             }
             add(R.string.parametres to { ouvrir(Page.PARAMETRES) })
             add(R.string.sources_licences to { ouvrir(Page.SOURCES) })
@@ -236,6 +241,7 @@ private fun Application(
 
 private enum class Page(@StringRes val titre: Int, val france: Boolean = false) {
     FORETS(R.string.forets, true), EAU(R.string.eau, true),
+    MONTAGNE(R.string.montagne, true), MARINE(R.string.marine),
     PARAMETRES(R.string.parametres), SOURCES(R.string.sources_licences),
 }
 

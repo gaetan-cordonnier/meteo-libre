@@ -12,6 +12,8 @@ import fr.meteolibre.core.data.OpenMeteo
 import fr.meteolibre.core.data.SourceCartes
 import fr.meteolibre.core.data.SourceEau
 import fr.meteolibre.core.data.SourceForets
+import fr.meteolibre.core.data.SourceMer
+import fr.meteolibre.core.data.SourceMontagne
 import fr.meteolibre.core.data.StockageReglages
 import fr.meteolibre.core.data.Villes
 import java.io.File
@@ -26,6 +28,8 @@ class Conteneur(contexte: Context) {
     val geocodage = Geocodage(http)
     val cartes = SourceCartes(http)
     val eau = SourceEau(http)
+    val mer = SourceMer(http)
+    val montagne = SourceMontagne(http, coffre::lire, File(dossier, "massifs.geojson"))
     val forets = SourceForets(http, coffre::lire)
     val previsions = DepotPrevisions(OpenMeteo(http), File(dossier, "previsions"))
     val vigilances = DepotVigilance(http, coffre::lire, File(dossier, "vigilance"))
