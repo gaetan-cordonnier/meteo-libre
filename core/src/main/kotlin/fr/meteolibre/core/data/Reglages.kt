@@ -38,6 +38,9 @@ data class Reglages(
     /** Minutes depuis minuit. */
     val heureResume: Int = 7 * 60 + 30,
     val alerteGeolocalisee: Boolean = false,
+    /** Photographies en fond d'écran, à la place des fonds unis. */
+    val photos: Boolean = false,
+    val iss: Boolean = true,
 )
 
 private val CARACTERES_DE_JETON = ('a'..'z') + ('A'..'Z') + ('0'..'9') + listOf('-', '_', '.', '=')

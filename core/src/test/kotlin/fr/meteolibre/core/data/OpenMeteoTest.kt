@@ -7,6 +7,7 @@ import fr.meteolibre.core.domain.Resultat
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,7 +61,8 @@ class OpenMeteoTest {
         // Dernier jour : le choix automatique s'arrête à 15 jours, seul GFS en couvre 16.
         val dernier = succes(lire(lille, corps = fixture("lille"))).jours.last()
         assertNull(dernier.rafales)
-        assertNull(dernier.codeMeteo)
+        // L'icône vient alors de GFS, pour ne pas afficher un tiret.
+        assertNotNull(dernier.codeMeteo)
         assertEquals(dernier.temperatureMax!!, 4.3, 0.001)
     }
 

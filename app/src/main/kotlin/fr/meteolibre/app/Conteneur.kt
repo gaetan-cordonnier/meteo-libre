@@ -3,6 +3,7 @@ package fr.meteolibre.app
 import android.content.Context
 import fr.meteolibre.app.position.Localisation
 import fr.meteolibre.app.stockage.Coffre
+import fr.meteolibre.core.data.DepotEau
 import fr.meteolibre.core.data.DepotPrevisions
 import fr.meteolibre.core.data.DepotVigilance
 import fr.meteolibre.core.data.EtatAlertes
@@ -12,6 +13,8 @@ import fr.meteolibre.core.data.OpenMeteo
 import fr.meteolibre.core.data.SourceCartes
 import fr.meteolibre.core.data.SourceEau
 import fr.meteolibre.core.data.SourceForets
+import fr.meteolibre.core.data.SourceIss
+import fr.meteolibre.core.data.SourceMarees
 import fr.meteolibre.core.data.SourceMer
 import fr.meteolibre.core.data.SourceMontagne
 import fr.meteolibre.core.data.StockageReglages
@@ -28,7 +31,10 @@ class Conteneur(contexte: Context) {
     val geocodage = Geocodage(http)
     val cartes = SourceCartes(http)
     val eau = SourceEau(http)
+    val niveauEau = DepotEau(http, File(dossier, "eau"))
     val mer = SourceMer(http)
+    val iss = SourceIss(http)
+    val marees = SourceMarees(http, File(dossier, "ports_marees.json"))
     val montagne = SourceMontagne(http, coffre::lire, File(dossier, "massifs.geojson"))
     val forets = SourceForets(http, coffre::lire)
     val previsions = DepotPrevisions(OpenMeteo(http), File(dossier, "previsions"))

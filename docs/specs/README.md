@@ -27,3 +27,10 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 21 | Forêts et eau | 17 | sonnet | fait (écran à vérifier) |
 | 22 | Montagne et marine | 07 | sonnet | fait (écran à vérifier) |
 | 23 | Finition et livraison | 01 à 22 | opus | fait (essai téléphone en attente) |
+
+## Ajouts après la spec 23 (version 0.2.0)
+- Marées dans Météo marine (coefmaree.fr ; ailleurs, horaires approximatifs d'Open-Meteo, avec lien SHOM pour Boulogne, Calais, Dunkerque) : écran à vérifier.
+- Rappels d'expiration de la clé Météo-France (bandeau et notification) : testés dans core, pas encore vus à l'écran.
+- Carte des restrictions d'eau (jauge à 4 niveaux) sur l'accueil, sous la pluie dans l'heure.
+- Version 0.3.0 : l'onglet « 15 jours » est remplacé par une carte à faire glisser sur l'accueil, sans mention du modèle Météo-France (remplace ce point de la spec d'origine).
+- Version 0.4.0 : fonds photo au choix (app/src/main/assets/fonds/, voir README) et station spatiale en bas d'« Aujourd'hui », désactivable.

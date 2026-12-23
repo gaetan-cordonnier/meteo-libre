@@ -14,9 +14,6 @@ data class Tranche(
 
 data class DetailJour(val jour: Jour, val tranches: List<Tranche>)
 
-/** Écart à partir duquel Météo-France n'entre plus dans la moyenne (voir docs/fiabilite.md). */
-const val ECHEANCE_SANS_METEO_FRANCE = 5
-
 /** La « nuit » d'un jour est celle qui le suit : de minuit à 6 h le lendemain. */
 fun detaillerJours(previsions: Previsions, aujourdhui: LocalDate): List<DetailJour> {
     val groupes = grouperParMoment(previsions.heures, previsions.lieu.fuseau)

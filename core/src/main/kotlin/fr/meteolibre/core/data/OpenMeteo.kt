@@ -65,6 +65,10 @@ private class Bloc(private val objet: JsonObject, private val plusieurs: Boolean
 
     fun valeurs(nom: String, i: Int, modeles: List<Modele>): List<Double> = modeles.mapNotNull { valeur(nom, i, it) }
 
+    /** Le choix automatique, sinon le premier des [modeles] qui répond : en fin de période, certains s'arrêtent. */
+    fun disponible(nom: String, i: Int, modeles: List<Modele>): Double? =
+        valeur(nom, i) ?: valeurs(nom, i, modeles).firstOrNull()
+
     /** Moyenne des modèles disponibles ; à défaut, le choix automatique d'Open-Meteo. */
     fun moyenne(nom: String, i: Int, modeles: List<Modele>): Double? =
         valeurs(nom, i, modeles).takeIf { it.isNotEmpty() }?.average() ?: valeur(nom, i)
@@ -108,7 +112,7 @@ internal fun decoder(corps: String, lieu: Lieu, releve: Instant): Previsions {
         val cumuls = j.valeurs("precipitation_sum", i, if (metropole) Modele.entries else emptyList())
         Jour(
             date = date,
-            codeMeteo = j.valeur("weather_code", i)?.roundToInt(),
+            codeMeteo = j.disponible("weather_code", i, choix.temperature)?.roundToInt(),
             temperatureMin = j.moyenne("temperature_2m_min", i, choix.temperature),
             temperatureMax = j.moyenne("temperature_2m_max", i, choix.temperature),
             pluie = pluie,

@@ -42,7 +42,7 @@ class ReglagesViewModel(
         val ancien = _etat.value.reglages
         stockage.ecrire(reglages)
         // Les unités et le thème ne décalent pas les notifications prévues.
-        if (reglages.copy(temperature = ancien.temperature, vent = ancien.vent, theme = ancien.theme) != ancien) {
+        if (reglages.copy(temperature = ancien.temperature, vent = ancien.vent, theme = ancien.theme, photos = ancien.photos, iss = ancien.iss) != ancien) {
             replanifier(reglages)
         }
         _etat.update { it.copy(reglages = reglages) }

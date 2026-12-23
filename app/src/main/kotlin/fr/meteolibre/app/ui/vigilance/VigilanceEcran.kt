@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,12 +35,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import fr.meteolibre.app.R
+import fr.meteolibre.app.notifications.texteAlerteCle
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.heure
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
 import fr.meteolibre.app.ui.theme.teinte
 import fr.meteolibre.core.domain.Couleur
+import fr.meteolibre.core.domain.alerteCle
 import fr.meteolibre.core.domain.ErreurSource
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.Modules
@@ -89,6 +92,18 @@ private fun maintenant(): Instant {
         }
     }
     return instant
+}
+
+/** Bandeau de l'accueil quand la clé arrive à échéance ou ne marche plus. */
+@Composable
+fun BandeauCle(expiration: Instant?, etat: EtatVigilance, ouvrir: () -> Unit, modifier: Modifier = Modifier) {
+    val alerte = alerteCle(expiration, etat == EtatVigilance.SansCle, maintenant()) ?: return
+    Text(
+        texteAlerteCle(LocalContext.current, alerte),
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+            .clickable(onClick = ouvrir).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold,
+    )
 }
 
 /** Bandeau de l'accueil, seulement à partir du jaune. */

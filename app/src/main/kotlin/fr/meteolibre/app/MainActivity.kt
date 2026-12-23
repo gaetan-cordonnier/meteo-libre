@@ -16,6 +16,7 @@ import fr.meteolibre.app.ui.reglages.ReglagesEcran
 import fr.meteolibre.app.ui.reglages.ReglagesViewModel
 import fr.meteolibre.app.ui.reglages.SourcesEcran
 import fr.meteolibre.app.ui.unites
+import fr.meteolibre.core.data.DepotEau
 import fr.meteolibre.core.data.Theme
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -54,22 +55,27 @@ import fr.meteolibre.app.ui.accueil.AccueilViewModel
 import fr.meteolibre.app.ui.heure
 import fr.meteolibre.app.ui.accueil.EtatAccueil
 import fr.meteolibre.app.ui.cartes.CartesEcran
-import fr.meteolibre.app.ui.jours.JoursEcran
 import fr.meteolibre.app.ui.theme.MeteoLibreTheme
 import fr.meteolibre.app.ui.villes.Favori
 import fr.meteolibre.app.ui.villes.LieuViewModel
 import fr.meteolibre.app.ui.villes.Selection
 import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
+import fr.meteolibre.app.ui.themes.CarteEau
 import fr.meteolibre.app.ui.themes.EauEcran
 import fr.meteolibre.app.ui.themes.ForetsEcran
 import fr.meteolibre.app.ui.themes.MarineEcran
 import fr.meteolibre.app.ui.themes.MontagneEcran
+import fr.meteolibre.app.ui.vigilance.BandeauCle
 import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
 import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
 import fr.meteolibre.core.domain.modules
 import fr.meteolibre.core.data.SourceCartes
+import fr.meteolibre.core.data.SourceIss
+import fr.meteolibre.core.domain.fondMeteo
+import fr.meteolibre.app.ui.accueil.CarteIss
+import fr.meteolibre.app.ui.theme.AvecFond
 import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.LieuInitial
@@ -118,7 +124,14 @@ class MainActivity : ComponentActivity() {
                 if (page != null) {
                     BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
                     val selection by lieux.selection.collectAsStateWithLifecycle()
-                    Sous(page!!, { page = it }) { modifier ->
+                    val photo = when (page!!) {
+                        Page.FORETS -> "foret"
+                        Page.EAU -> "eau"
+                        Page.MONTAGNE -> "montagne"
+                        Page.MARINE -> "mer"
+                        Page.PARAMETRES, Page.SOURCES -> null
+                    }
+                    AvecFond(photo.takeIf { etatReglages.reglages.photos }) { Sous(page!!, { page = it }) { modifier ->
                         val lieu = selection.lieuAffiche()
                         when (page!!) {
                             Page.PARAMETRES -> ReglagesEcran(etatReglages, reglages, { page = Page.SOURCES }, modifier)
@@ -126,9 +139,9 @@ class MainActivity : ComponentActivity() {
                             Page.FORETS -> ForetsEcran(conteneur.forets, { page = Page.PARAMETRES }, modifier)
                             Page.EAU -> if (lieu != null) EauEcran(conteneur.eau, lieu, modifier)
                             Page.MONTAGNE -> MontagneEcran(conteneur.montagne, lieu, { page = Page.PARAMETRES }, modifier)
-                            Page.MARINE -> if (lieu != null) MarineEcran(conteneur.mer, lieu, modifier)
+                            Page.MARINE -> if (lieu != null) MarineEcran(conteneur.mer, conteneur.marees, lieu, modifier)
                         }
-                    }
+                    } }
                 } else memoire.SaveableStateProvider("principal") { Application(
                     viewModel { AccueilViewModel(depot::charger) },
                     lieux,
@@ -136,6 +149,10 @@ class MainActivity : ComponentActivity() {
                     conteneur.cartes,
                     viewModel { VigilanceViewModel(conteneur.vigilances::charger) },
                     { page = it },
+                    etatReglages.expirationCle,
+                    conteneur.niveauEau,
+                    etatReglages.reglages.photos,
+                    conteneur.iss.takeIf { etatReglages.reglages.iss },
                 ) tempsFavori@{ lieu ->
                     val chargement = depot.charger(lieu)
                     val previsions = chargement.previsions ?: return@tempsFavori null
@@ -156,6 +173,10 @@ private fun Application(
     cartes: SourceCartes,
     vigilance: VigilanceViewModel,
     ouvrir: (Page) -> Unit,
+    expirationCle: Instant?,
+    niveauEau: DepotEau,
+    photos: Boolean,
+    iss: SourceIss?,
     tempsActuel: suspend (Lieu) -> TempsFavori?,
 ) {
     var onglet by rememberSaveable { mutableStateOf(Onglet.AUJOURDHUI) }
@@ -196,11 +217,14 @@ private fun Application(
         else -> null
     }
     val sousTitre = listOfNotNull(provenance, heureLocale).joinToString(" · ").ifEmpty { null }
-    Navigation(
+    val maintenant = (etat as? EtatAccueil.Contenu)?.maintenant
+    // La carte a son propre fond.
+    val photo = fondMeteo(maintenant?.codeMeteo, maintenant?.estJour ?: true)
+        .takeIf { photos && onglet != Onglet.CARTES }
+    AvecFond(photo) { Navigation(
         onglet, { onglet = it },
         titre = when (onglet) {
             Onglet.AUJOURDHUI -> lieu?.nom ?: stringResource(R.string.app_name)
-            Onglet.JOURS -> lieu?.let { stringResource(R.string.jours_a, it.nom) } ?: stringResource(onglet.nom)
             else -> stringResource(onglet.nom)
         },
         sousTitre = sousTitre.takeIf { onglet == Onglet.AUJOURDHUI },
@@ -221,18 +245,22 @@ private fun Application(
     ) { modifier ->
         when (onglet) {
             Onglet.AUJOURDHUI -> when {
-                lieu != null -> AccueilEcran(etat, { accueil.actualiser(forcer = true); vigilance.afficher(lieu, forcer = true) }, modifier) {
-                    BandeauVigilance(etatVigilance, { onglet = Onglet.VIGILANCE })
-                }
+                lieu != null -> AccueilEcran(
+                    etat, { accueil.actualiser(forcer = true); vigilance.afficher(lieu, forcer = true) }, modifier,
+                    sousPluie = {
+                        if (modules(lieu).servicesFrancais) CarteEau(niveauEau, lieu, { ouvrir(Page.EAU) })
+                    },
+                    enTete = {
+                        BandeauCle(expirationCle, etatVigilance, { ouvrir(Page.PARAMETRES) })
+                        BandeauVigilance(etatVigilance, { onglet = Onglet.VIGILANCE })
+                    },
+                    pied = { iss?.let { CarteIss(it, lieu) } },
+                )
                 initial is LieuInitial.Aucun -> SansLieu(initial.raison, ::maPosition, { onglet = Onglet.VILLES }, modifier)
                 else -> Column(modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.recherche_position))
                 }
-            }
-            Onglet.JOURS -> when (val e = etat) {
-                is EtatAccueil.Contenu -> JoursEcran(e.previsions, LocalDate.now(e.previsions.lieu.fuseau), modifier)
-                else -> AccueilEcran(e, { accueil.actualiser(forcer = true) }, modifier)
             }
             Onglet.CARTES -> CartesEcran(cartes, lieu, modifier)
             Onglet.VIGILANCE -> if (lieu != null) VigilanceEcran(
@@ -245,7 +273,7 @@ private fun Application(
                 { lieux.choisir(it); onglet = Onglet.AUJOURDHUI }, modifier,
             )
         }
-    }
+    } }
 }
 
 private enum class Page(@StringRes val titre: Int, val france: Boolean = false) {

@@ -61,6 +61,8 @@ fun AccueilEcran(
     actualiser: () -> Unit,
     modifier: Modifier = Modifier,
     enTete: @Composable () -> Unit = {},
+    sousPluie: @Composable () -> Unit = {},
+    pied: @Composable () -> Unit = {},
 ) {
     when (etat) {
         EtatAccueil.EnCours -> Box(modifier.fillMaxSize(), Alignment.Center) {
@@ -73,12 +75,12 @@ fun AccueilEcran(
             Text(stringResource(etat.erreur.message()))
             TextButton(actualiser) { Text(stringResource(R.string.reessayer)) }
         }
-        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier, enTete)
+        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier, enTete, sousPluie, pied)
     }
 }
 
 @Composable
-private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit) {
+private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit, sousPluie: @Composable () -> Unit, pied: @Composable () -> Unit) {
     val fuseau = etat.previsions.lieu.fuseau
     val releve = heure(etat.previsions.releve, fuseau)
     Column(
@@ -96,9 +98,12 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
         enTete()
         Bandeau(etat)
         BandeHoraire(etat, fuseau)
+        CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
         etat.pluie?.let { CartePluie(it, fuseau) }
+        sousPluie()
         CarteSoleil(etat.previsions.lieu, etat.instant)
         CarteEphemeride(etat.previsions.lieu, etat.instant)
+        pied()
         Text(
             stringResource(R.string.sources, releve),
             Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,

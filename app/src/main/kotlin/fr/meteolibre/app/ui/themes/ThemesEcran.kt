@@ -1,5 +1,16 @@
 package fr.meteolibre.app.ui.themes
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.isSystemInDarkTheme
+import fr.meteolibre.core.data.DepotEau
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -158,3 +169,66 @@ fun ForetsEcran(source: SourceForets, saisirCle: () -> Unit, modifier: Modifier 
     if (etat == EtatForets.INDISPONIBLE) TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
     Lien(R.string.forets_site, "https://meteofrance.com/meteo-des-forets")
 }
+
+/** Carte de l'accueil quand le secteur du lieu affiché est sous arrêté sécheresse. */
+@Composable
+fun CarteEau(depot: DepotEau, lieu: Lieu, ouvrir: () -> Unit, modifier: Modifier = Modifier) {
+    val niveau = charge(lieu, 0) { Niveau(depot.niveau(lieu.latitude, lieu.longitude)) }?.gravite ?: return
+    Card(
+        ouvrir,
+        modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_goutte), null, tint = if (isSystemInDarkTheme()) Color(0xFF74B8F0) else Color(0xFF1F6FB8))
+                Text(stringResource(R.string.eau_carte), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("›")
+            }
+            Jauge(niveau)
+            Text(
+                stringResource(
+                    when (niveau) {
+                        Gravite.VIGILANCE -> R.string.eau_resume_vigilance
+                        Gravite.INCONNUE -> R.string.eau_resume_inconnu
+                        else -> R.string.eau_resume_restreint
+                    },
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+/** Les quatre niveaux, seul l'actuel étant coloré. */
+@Composable
+private fun Jauge(niveau: Gravite) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(
+            Triple(Gravite.VIGILANCE, R.string.eau_niveau_vigilance, Couleur.JAUNE),
+            Triple(Gravite.ALERTE, R.string.eau_niveau_alerte, Couleur.ORANGE),
+            Triple(Gravite.ALERTE_RENFORCEE, R.string.eau_niveau_renforcee, Couleur.ROUGE),
+            Triple(Gravite.CRISE, R.string.eau_niveau_crise, Couleur.ROUGE),
+        ).forEach { (gravite, nom, couleur) ->
+            val actuel = gravite == niveau
+            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                Box(
+                    Modifier.fillMaxWidth().height(10.dp).background(
+                        if (actuel) couleur.teinte() else MaterialTheme.colorScheme.outlineVariant,
+                        RoundedCornerShape(5.dp),
+                    ),
+                )
+                Text(
+                    stringResource(nom),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (actuel) FontWeight.Bold else FontWeight.Normal,
+                    color = if (actuel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** [charge] réserve null au chargement : l'absence de restriction est enveloppée. */
+private class Niveau(val gravite: Gravite?)

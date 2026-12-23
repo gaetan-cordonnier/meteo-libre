@@ -27,6 +27,10 @@ import fr.meteolibre.app.ui.heure
 import fr.meteolibre.core.data.BulletinNeige
 import fr.meteolibre.core.data.Massif
 import fr.meteolibre.core.data.ReponseBulletin
+import fr.meteolibre.core.data.Etale
+import fr.meteolibre.core.data.SourceMarees
+import fr.meteolibre.core.data.Marees
+import fr.meteolibre.core.data.portNordProche
 import fr.meteolibre.core.data.SourceMer
 import fr.meteolibre.core.data.SourceMontagne
 import fr.meteolibre.core.domain.ErreurSource
@@ -123,7 +127,7 @@ private fun Panne(erreur: ErreurSource, saisirCle: () -> Unit, reessayer: () -> 
 private fun metres(v: Double) = String.format(Locale.FRANCE, "%.1f m", v)
 
 @Composable
-fun MarineEcran(source: SourceMer, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier) {
+fun MarineEcran(source: SourceMer, marees: SourceMarees, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier) {
     var essai by remember { mutableIntStateOf(0) }
     Text(lieu.nom, style = MaterialTheme.typography.titleMedium)
     when (val r = charge(lieu, essai) { source.mer(lieu.latitude, lieu.longitude) }) {
@@ -150,6 +154,55 @@ fun MarineEcran(source: SourceMer, lieu: Lieu, modifier: Modifier = Modifier) = 
             }
         }
     }
+    BlocMarees(marees, lieu)
     Text(stringResource(R.string.mer_source), style = MaterialTheme.typography.bodySmall)
     Lien(R.string.mer_site, "https://meteofrance.com/meteo-marine")
+}
+
+@Composable
+private fun BlocMarees(source: SourceMarees, lieu: Lieu) {
+    var essai by remember { mutableIntStateOf(0) }
+    Text(stringResource(R.string.marees), style = MaterialTheme.typography.titleLarge)
+    when (val r = charge(lieu, essai) { source.marees(lieu) }) {
+        null -> Text(stringResource(R.string.chargement))
+        is Resultat.Echec -> {
+            Text(stringResource(R.string.marees_indisponibles))
+            TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
+        }
+        is Resultat.Succes -> when (val marees = r.valeur) {
+            is Marees.DunPort -> {
+                Text(stringResource(R.string.marees_port, marees.port.nom, entier(marees.distanceKm)))
+                Etales(marees.etales, PARIS)
+                Text(stringResource(R.string.marees_source), style = MaterialTheme.typography.bodySmall)
+            }
+            is Marees.Approximatives -> {
+                Text(stringResource(R.string.marees_approximatives), fontWeight = FontWeight.Bold)
+                Etales(marees.etales, lieu.fuseau)
+                portNordProche(lieu.latitude, lieu.longitude)?.let { Lien(R.string.marees_shom, it.adresse) }
+                Text(stringResource(R.string.marees_modele), style = MaterialTheme.typography.bodySmall)
+            }
+            Marees.TropFaibles -> Text(stringResource(R.string.marees_faibles))
+            Marees.SansMer -> Text(stringResource(R.string.marees_aucune))
+        }
+    }
+}
+
+@Composable
+private fun Etales(etales: List<Etale>, fuseau: ZoneId) {
+    val prochaine = etales.firstOrNull { it.instant > Instant.now() }
+    etales.groupBy { it.instant.atZone(fuseau).toLocalDate() }.forEach { (jour, duJour) ->
+        Carte {
+            Text(dateLongue(jour), fontWeight = FontWeight.Bold)
+            duJour.forEach {
+                val nom = stringResource(if (it.pleineMer) R.string.pleine_mer else R.string.basse_mer, heure(it.instant, fuseau))
+                val hauteur = it.hauteur?.let { h -> " · " + metres(h) }.orEmpty()
+                val coefficient = it.coefficient?.let { c -> stringResource(R.string.coefficient, c) }.orEmpty()
+                Text(
+                    nom + hauteur + coefficient,
+                    fontWeight = if (it === prochaine) FontWeight.Bold else FontWeight.Normal,
+                    color = if (it === prochaine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
 }

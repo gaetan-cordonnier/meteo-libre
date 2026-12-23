@@ -13,6 +13,7 @@
 | Eau | `https://api.vigieau.gouv.fr/api/zones?lat=..&lon=..` (`niveauGravite`, `type` AEP/SUP/SOU, `[]` sans restriction) |
 | Radar | `https://api.rainviewer.com/public/weather-maps.json` (`nowcast` vide ; zoom 7 max) |
 | Satellite | WMS `https://view.eumetsat.int/geoserver/wms`, couche `mtg_fd:rgb_geocolour` |
+| Marées | `https://coefmaree.fr/api/v1/{lieux.json,tides.php?lieu=..&jours=..&tz=..}` sans clé ; CC-BY ; rien au nord de la baie de Somme ; repli à plus de 30 km : `marine-api.open-meteo.com` `minutely_15=sea_level_height_msl`, approximatif |
 
 Quotas : Open-Meteo non commercial, 600/min, 10 000/jour. Vigilance 60/min.
 Attribution obligatoire : Open-Meteo (CC BY 4.0), Météo-France, RainViewer, EUMETSAT, OpenStreetMap.
@@ -35,7 +36,9 @@ Liste vérifiée par `ReseauTest`. Toute nouvelle adresse doit y être ajoutée.
 - `tilecache.rainviewer.com`
 - `view.eumetsat.int`
 - `tiles.openfreemap.org`
+- `coefmaree.fr`
+- `api.wheretheiss.at`
 
-Ouverts dans le navigateur, seulement sur demande : `meteofrance.com`, `vigilance.meteofrance.fr`, `vigieau.gouv.fr`, `www.meteoalarm.org`.
+Ouverts dans le navigateur, seulement sur demande : `meteofrance.com`, `vigilance.meteofrance.fr`, `vigieau.gouv.fr`, `www.meteoalarm.org`, `maree.shom.fr`.
 
 Hors de cette liste : le géocodeur Android (service du système), utilisé en secours pour nommer la position quand `geo.api.gouv.fr` ne répond pas. Il peut transmettre les coordonnées à son fournisseur.

@@ -29,7 +29,6 @@ import kotlinx.coroutines.launch
 
 enum class Onglet(@StringRes val nom: Int, @DrawableRes val icone: Int) {
     AUJOURDHUI(R.string.onglet_aujourdhui, R.drawable.ic_aujourdhui),
-    JOURS(R.string.onglet_jours, R.drawable.ic_jours),
     CARTES(R.string.onglet_cartes, R.drawable.ic_cartes),
     VIGILANCE(R.string.onglet_vigilance, R.drawable.ic_vigilance),
     VILLES(R.string.onglet_villes, R.drawable.ic_villes),

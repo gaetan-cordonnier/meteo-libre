@@ -95,6 +95,12 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
                     },
                 ),
             ) { modele.modifier(r.copy(theme = suivant(Theme.entries, r.theme))) }
+            Interrupteur(stringResource(R.string.fonds_photo), stringResource(R.string.fonds_photo_detail), r.photos) {
+                modele.modifier(r.copy(photos = it))
+            }
+            Interrupteur(stringResource(R.string.iss_titre), stringResource(R.string.iss_reglage), r.iss) {
+                modele.modifier(r.copy(iss = it))
+            }
         }
         Text(stringResource(R.string.donnees), fontWeight = FontWeight.Bold)
         Bloc {
@@ -213,6 +219,13 @@ fun SourcesEcran(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(espacement),
     ) {
         Text(stringResource(R.string.attributions))
+        val ressources = LocalContext.current.assets
+        Text(stringResource(R.string.photos), fontWeight = FontWeight.Bold)
+        // Le fichier accompagne les photos : il se modifie avec elles.
+        Text(
+            remember { ressources.open("fonds/CREDITS.txt").use { it.bufferedReader().readText() } },
+            style = MaterialTheme.typography.bodySmall,
+        )
         listOf(
             "Horizon Card" to R.raw.licence_horizon_card,
             "SunCalc" to R.raw.licence_suncalc,

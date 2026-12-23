@@ -21,6 +21,11 @@ import fr.meteolibre.app.MainActivity
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.vigilance.nomPhenomene
 import fr.meteolibre.core.data.Reglages
+import fr.meteolibre.core.data.expirationCle
+import fr.meteolibre.core.domain.AlerteCle
+import fr.meteolibre.core.domain.ErreurSource
+import fr.meteolibre.core.domain.alerteCle
+import fr.meteolibre.core.domain.palierRappel
 import fr.meteolibre.core.domain.Couleur
 import fr.meteolibre.core.domain.Decision
 import fr.meteolibre.core.domain.decider
@@ -38,6 +43,8 @@ private const val CANAL_VIGILANCE = "vigilance"
 private const val CANAL_RESUME = "resume"
 private const val TACHE_VIGILANCE = "vigilance"
 private const val TACHE_RESUME = "resume"
+
+private const val ID_RAPPEL = 2
 
 private val reseau = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -100,8 +107,11 @@ class TacheVigilance(contexte: Context, parametres: WorkerParameters) : Coroutin
         val actuelle = if (reglages.alerteGeolocalisee) conteneur.localisation.lieuActuel() else null
         val position = actuelle ?: villes.dernierePosition?.lieu
 
+        val expiration = conteneur.coffre.lire()?.let(::expirationCle)
+        var refusee = false
         departementsSuivis(position, villes.favoris).forEach { departement ->
             val chargement = conteneur.vigilances.charger(departement)
+            if (chargement.erreur == ErreurSource.Cle) refusee = true
             // Sans donnée fraîche, on ne conclut rien.
             if (chargement.erreur != null) return@forEach
             val vigilance = chargement.vigilance?.valideA(Instant.now()) ?: return@forEach
@@ -124,8 +134,30 @@ class TacheVigilance(contexte: Context, parametres: WorkerParameters) : Coroutin
                 notifier(contexte, CANAL_VIGILANCE, R.string.onglet_vigilance, departement.hashCode(), titre, texte)
             if (envoyee) conteneur.alertes.ecrire(departement, actuel)
         }
+        rappelerCle(contexte, conteneur, expiration, refusee)
         return Result.success()
     }
+}
+
+/** Sans clé valide, les alertes s'arrêtent : il faut le dire. */
+private fun rappelerCle(contexte: Context, conteneur: Conteneur, expiration: Instant?, refusee: Boolean) {
+    val alerte = alerteCle(expiration, refusee, Instant.now()) ?: return
+    // La date fait partie de la marque : une nouvelle clé repart de zéro.
+    val rappel = "${expiration?.epochSecond}:${palierRappel(alerte)}"
+    if (conteneur.alertes.lireRappel() == rappel) return
+    val envoyee = notifier(
+        contexte, CANAL_VIGILANCE, R.string.onglet_vigilance, ID_RAPPEL,
+        contexte.getString(R.string.rappel_cle_titre), texteAlerteCle(contexte, alerte),
+    )
+    if (envoyee) conteneur.alertes.ecrireRappel(rappel)
+}
+
+fun texteAlerteCle(contexte: Context, alerte: AlerteCle): String = when (alerte) {
+    is AlerteCle.Bientot ->
+        if (alerte.jours == 0) contexte.getString(R.string.cle_expire_aujourdhui)
+        else contexte.resources.getQuantityString(R.plurals.cle_expire_dans, alerte.jours, alerte.jours)
+    AlerteCle.Expiree -> contexte.getString(R.string.cle_expiree)
+    AlerteCle.Refusee -> contexte.getString(R.string.cle_refusee_alerte)
 }
 
 class TacheResume(contexte: Context, parametres: WorkerParameters) : CoroutineWorker(contexte, parametres) {
