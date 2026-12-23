@@ -1,5 +1,11 @@
 package fr.meteolibre.app.ui.reglages
 
+import fr.meteolibre.core.domain.ordreTuiles
+import fr.meteolibre.core.domain.deplacer
+import fr.meteolibre.core.domain.Tuile
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.ClipboardManager
@@ -101,7 +107,12 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
             Interrupteur(stringResource(R.string.iss_titre), stringResource(R.string.iss_reglage), r.iss) {
                 modele.modifier(r.copy(iss = it))
             }
+            Interrupteur(stringResource(R.string.saints_titre), stringResource(R.string.saints_reglage), r.saints) {
+                modele.modifier(r.copy(saints = it))
+            }
         }
+        Text(stringResource(R.string.ordre_accueil), fontWeight = FontWeight.Bold)
+        BlocTuiles(ordreTuiles(r.tuiles)) { modele.modifier(r.copy(tuiles = it)) }
         Text(stringResource(R.string.donnees), fontWeight = FontWeight.Bold)
         Bloc {
             Text(stringResource(R.string.cle_titre), Modifier.padding(top = 8.dp), fontWeight = FontWeight.SemiBold)
@@ -125,6 +136,34 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
                 if (etat.cleRenseignee) TextButton(modele::effacerCle) { Text(stringResource(R.string.effacer)) }
             }
             Choix(stringResource(R.string.sources_licences), stringResource(R.string.voir), voirSources)
+        }
+    }
+}
+
+/** Des flèches plutôt qu'un glisser-déposer : précis, et utilisables avec TalkBack. */
+@Composable
+private fun BlocTuiles(ordre: List<Tuile>, changer: (List<String>) -> Unit) = Bloc {
+    ordre.forEachIndexed { i, tuile ->
+        val nom = stringResource(
+            when (tuile) {
+                Tuile.HEURES -> R.string.tuile_heures
+                Tuile.QUINZAINE -> R.string.tuile_quinzaine
+                Tuile.PLUIE -> R.string.tuile_pluie
+                Tuile.EAU -> R.string.eau
+                Tuile.SOLEIL -> R.string.tuile_soleil
+                Tuile.EPHEMERIDE -> R.string.ephemeride
+                Tuile.ISS -> R.string.iss_titre
+                Tuile.SAINTS -> R.string.saints_titre
+            },
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(nom, Modifier.weight(1f))
+            IconButton({ changer(deplacer(ordre, tuile, -1)) }, enabled = i > 0) {
+                Icon(painterResource(R.drawable.ic_monter), stringResource(R.string.tuile_monter, nom))
+            }
+            IconButton({ changer(deplacer(ordre, tuile, 1)) }, enabled = i < ordre.lastIndex) {
+                Icon(painterResource(R.drawable.ic_descendre), stringResource(R.string.tuile_descendre, nom))
+            }
         }
     }
 }

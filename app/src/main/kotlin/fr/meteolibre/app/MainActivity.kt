@@ -2,6 +2,9 @@ package fr.meteolibre.app
 
 import android.Manifest
 import android.os.Bundle
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
@@ -19,6 +22,7 @@ import fr.meteolibre.app.ui.unites
 import fr.meteolibre.core.data.DepotEau
 import fr.meteolibre.core.data.Theme
 import androidx.activity.ComponentActivity
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -48,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.meteolibre.app.notifications.planifier
 import fr.meteolibre.app.position.Localisation
+import fr.meteolibre.app.ui.EntreeMenu
 import fr.meteolibre.app.ui.Navigation
 import fr.meteolibre.app.ui.Onglet
 import fr.meteolibre.app.ui.accueil.AccueilEcran
@@ -70,12 +75,12 @@ import fr.meteolibre.app.ui.vigilance.BandeauCle
 import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
 import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
+import fr.meteolibre.core.domain.Tuile
+import fr.meteolibre.core.domain.ordreTuiles
 import fr.meteolibre.core.domain.modules
 import fr.meteolibre.core.data.SourceCartes
 import fr.meteolibre.core.data.SourceIss
-import fr.meteolibre.core.domain.fondMeteo
 import fr.meteolibre.app.ui.accueil.CarteIss
-import fr.meteolibre.app.ui.theme.AvecFond
 import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.LieuInitial
@@ -124,14 +129,7 @@ class MainActivity : ComponentActivity() {
                 if (page != null) {
                     BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
                     val selection by lieux.selection.collectAsStateWithLifecycle()
-                    val photo = when (page!!) {
-                        Page.FORETS -> "foret"
-                        Page.EAU -> "eau"
-                        Page.MONTAGNE -> "montagne"
-                        Page.MARINE -> "mer"
-                        Page.PARAMETRES, Page.SOURCES -> null
-                    }
-                    AvecFond(photo.takeIf { etatReglages.reglages.photos }) { Sous(page!!, { page = it }) { modifier ->
+                    Sous(page!!, { page = it }) { modifier ->
                         val lieu = selection.lieuAffiche()
                         when (page!!) {
                             Page.PARAMETRES -> ReglagesEcran(etatReglages, reglages, { page = Page.SOURCES }, modifier)
@@ -141,7 +139,7 @@ class MainActivity : ComponentActivity() {
                             Page.MONTAGNE -> MontagneEcran(conteneur.montagne, lieu, { page = Page.PARAMETRES }, modifier)
                             Page.MARINE -> if (lieu != null) MarineEcran(conteneur.mer, conteneur.marees, lieu, modifier)
                         }
-                    } }
+                    }
                 } else memoire.SaveableStateProvider("principal") { Application(
                     viewModel { AccueilViewModel(depot::charger) },
                     lieux,
@@ -152,6 +150,8 @@ class MainActivity : ComponentActivity() {
                     etatReglages.expirationCle,
                     conteneur.niveauEau,
                     etatReglages.reglages.photos,
+                    etatReglages.reglages.saints,
+                    ordreTuiles(etatReglages.reglages.tuiles),
                     conteneur.iss.takeIf { etatReglages.reglages.iss },
                 ) tempsFavori@{ lieu ->
                     val chargement = depot.charger(lieu)
@@ -176,6 +176,8 @@ private fun Application(
     expirationCle: Instant?,
     niveauEau: DepotEau,
     photos: Boolean,
+    saints: Boolean,
+    ordre: List<Tuile>,
     iss: SourceIss?,
     tempsActuel: suspend (Lieu) -> TempsFavori?,
 ) {
@@ -217,11 +219,7 @@ private fun Application(
         else -> null
     }
     val sousTitre = listOfNotNull(provenance, heureLocale).joinToString(" · ").ifEmpty { null }
-    val maintenant = (etat as? EtatAccueil.Contenu)?.maintenant
-    // La carte a son propre fond.
-    val photo = fondMeteo(maintenant?.codeMeteo, maintenant?.estJour ?: true)
-        .takeIf { photos && onglet != Onglet.CARTES }
-    AvecFond(photo) { Navigation(
+    Navigation(
         onglet, { onglet = it },
         titre = when (onglet) {
             Onglet.AUJOURDHUI -> lieu?.nom ?: stringResource(R.string.app_name)
@@ -237,24 +235,28 @@ private fun Application(
             // Services propres à la France : masqués ailleurs.
             if (lieu != null) {
                 val france = modules(lieu).servicesFrancais
-                Page.entries.filter { it == Page.MARINE || (france && it.france) }.forEach { add(it.titre to { ouvrir(it) }) }
+                Page.entries.filter { it == Page.MARINE || (france && it.france) }.forEach { add(EntreeMenu(it.titre, it.icone) { ouvrir(it) }) }
             }
-            add(R.string.parametres to { ouvrir(Page.PARAMETRES) })
-            add(R.string.sources_licences to { ouvrir(Page.SOURCES) })
+            listOf(Page.PARAMETRES, Page.SOURCES).forEach {
+                add(EntreeMenu(it.titre, it.icone, enBas = it == Page.SOURCES) { ouvrir(it) })
+            }
         },
     ) { modifier ->
         when (onglet) {
             Onglet.AUJOURDHUI -> when {
                 lieu != null -> AccueilEcran(
                     etat, { accueil.actualiser(forcer = true); vigilance.afficher(lieu, forcer = true) }, modifier,
-                    sousPluie = {
+                    eau = {
                         if (modules(lieu).servicesFrancais) CarteEau(niveauEau, lieu, { ouvrir(Page.EAU) })
                     },
                     enTete = {
                         BandeauCle(expirationCle, etatVigilance, { ouvrir(Page.PARAMETRES) })
                         BandeauVigilance(etatVigilance, { onglet = Onglet.VIGILANCE })
                     },
-                    pied = { iss?.let { CarteIss(it, lieu) } },
+                    iss = { iss?.let { CarteIss(it, lieu) } },
+                    photos = photos,
+                    saints = saints,
+                    ordre = ordre,
                 )
                 initial is LieuInitial.Aucun -> SansLieu(initial.raison, ::maPosition, { onglet = Onglet.VILLES }, modifier)
                 else -> Column(modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
@@ -273,13 +275,20 @@ private fun Application(
                 { lieux.choisir(it); onglet = Onglet.AUJOURDHUI }, modifier,
             )
         }
-    } }
+    }
 }
 
-private enum class Page(@StringRes val titre: Int, val france: Boolean = false) {
-    FORETS(R.string.forets, true), EAU(R.string.eau, true),
-    MONTAGNE(R.string.montagne, true), MARINE(R.string.marine),
-    PARAMETRES(R.string.parametres), SOURCES(R.string.sources_licences),
+private enum class Page(
+    @StringRes val titre: Int,
+    @DrawableRes val icone: Int,
+    val france: Boolean = false,
+    @DrawableRes val illustration: Int? = null,
+) {
+    FORETS(R.string.forets, R.drawable.ic_menu_foret, true, R.drawable.ic_page_foret),
+    EAU(R.string.eau, R.drawable.ic_goutte, true, R.drawable.ic_page_eau),
+    MONTAGNE(R.string.montagne, R.drawable.ic_menu_montagne, true, R.drawable.ic_page_montagne),
+    MARINE(R.string.marine, R.drawable.ic_menu_mer, illustration = R.drawable.ic_page_mer),
+    PARAMETRES(R.string.parametres, R.drawable.ic_menu_parametres, illustration = R.drawable.ic_page_parametres), SOURCES(R.string.sources_licences, R.drawable.ic_menu_sources),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -289,6 +298,10 @@ private fun Sous(page: Page, aller: (Page?) -> Unit, contenu: @Composable (Modif
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(page.titre)) },
+                // Décorative : le titre dit déjà de quoi il s'agit.
+                actions = {
+                    page.illustration?.let { Image(painterResource(it), null, Modifier.padding(end = 12.dp).size(64.dp, 37.dp)) }
+                },
                 navigationIcon = {
                     IconButton({ aller(if (page == Page.SOURCES) Page.PARAMETRES else null) }) {
                         Icon(painterResource(R.drawable.ic_retour), stringResource(R.string.retour))

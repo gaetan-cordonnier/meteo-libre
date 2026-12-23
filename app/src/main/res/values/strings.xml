@@ -63,7 +63,16 @@
     <string name="crepuscule">Crépuscule</string>
     <string name="graphe_soleil">Position du soleil et de la lune</string>
     <string name="ephemeride">Éphéméride</string>
-    <string name="fete">Fête : %1$s</string>
+    <string name="saints_titre">Fête du jour</string>
+    <string name="ordre_accueil">Ordre des tuiles de l\'accueil</string>
+    <string name="tuile_heures">Heure par heure</string>
+    <string name="tuile_quinzaine">15 jours</string>
+    <string name="tuile_pluie">Pluie dans l\'heure</string>
+    <string name="tuile_soleil">Soleil et lune</string>
+    <string name="tuile_monter">Monter %1$s</string>
+    <string name="tuile_descendre">Descendre %1$s</string>
+    <string name="saints_ligne">Fête du jour : %1$s</string>
+    <string name="saints_reglage">Les prénoms fêtés, en bas d\'Aujourd\'hui</string>
     <string name="parametres">Paramètres</string>
     <string name="sources_licences">Sources et licences</string>
     <string name="voir">Voir</string>
@@ -221,7 +230,7 @@
     <string name="quinze_jours">15 jours</string>
     <string name="aujourdhui_court">Auj.</string>
     <string name="fonds_photo">Fonds photo</string>
-    <string name="fonds_photo_detail">Une photo selon la météo ou la page affichée</string>
+    <string name="fonds_photo_detail">Une photo selon la météo, dans la première carte d\'Aujourd\'hui</string>
     <string name="photos">Photos</string>
     <string name="iss_titre">Station spatiale (ISS)</string>
     <string name="iss_reglage">En bas d\'Aujourd\'hui, position en direct</string>

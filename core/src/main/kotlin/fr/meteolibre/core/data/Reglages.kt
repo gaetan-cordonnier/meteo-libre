@@ -41,6 +41,9 @@ data class Reglages(
     /** Photographies en fond d'écran, à la place des fonds unis. */
     val photos: Boolean = false,
     val iss: Boolean = true,
+    val saints: Boolean = true,
+    /** Noms des tuiles de l'accueil, dans l'ordre choisi ; vide : ordre d'origine. */
+    val tuiles: List<String> = emptyList(),
 )
 
 private val CARACTERES_DE_JETON = ('a'..'z') + ('A'..'Z') + ('0'..'9') + listOf('-', '_', '.', '=')

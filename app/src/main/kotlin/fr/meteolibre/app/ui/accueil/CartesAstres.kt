@@ -178,15 +178,19 @@ fun CarteEphemeride(lieu: Lieu, maintenant: Instant) {
         Text(stringResource(R.string.ephemeride), fontWeight = FontWeight.Bold)
         Text(dateLongue(date), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            // Le calendrier des fêtes est français.
-            Text(
-                if (lieu.pays == "FR") stringResource(R.string.fete, fetesDu(date).joinToString(", ")) else "",
-                Modifier.weight(1f),
-            )
-            Text(phase, style = MaterialTheme.typography.bodySmall)
+            Text(phase, Modifier.weight(1f))
             Canvas(Modifier.size(44.dp).semantics { contentDescription = phase }) {
                 lune(center, size.minDimension / 2, etat.eclairee, etat.cycle < 0.5)
             }
         }
+    }
+}
+
+/** Les prénoms fêtés ce jour, en bas de l'accueil. */
+@Composable
+fun CarteSaints(lieu: Lieu, maintenant: Instant) {
+    val date = maintenant.atZone(lieu.fuseau).toLocalDate()
+    CarteBlanche {
+        Text(stringResource(R.string.saints_ligne, fetesDu(date).joinToString(", ")))
     }
 }

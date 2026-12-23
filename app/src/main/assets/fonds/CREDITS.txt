@@ -1,2 +1,8 @@
 pluie.jpg : Shixart1985, CC BY 2.0, « Close-up of the rain drops on a car window », Wikimedia Commons.
-foret.jpg : « Forest Path Sunset », Pixabay, CC0, Wikimedia Commons.
+nuit.jpg : « Winter Grand Triangle », Hajime Mizuno, CC BY-SA 4.0, fonds d'écran Ubuntu 26.04, réduite.
+orage.jpg : « Electric Veins of the Storm », Valentino martinez ferreira, CC BY-SA 4.0, fonds d'écran Ubuntu 26.04, réduite.
+neige.jpg : domaine public (CC0), https://stocksnap.io/photo/snow-winter-8AIPH8FZNX
+brouillard.jpg : domaine public (CC0), https://stocksnap.io/photo/mist-fog-MCQM9OZTXN
+soleil.jpg : domaine public (CC0), https://www.rawpixel.com/image/5938087/sun-and-some-clouds
+couvert.jpg : domaine public (CC0), https://stocksnap.io/photo/cloudy-sky-SN4EE3LVAM
+Silhouette de la station spatiale : NASA, domaine public, https://commons.wikimedia.org/wiki/File:International_Space_Station.svg

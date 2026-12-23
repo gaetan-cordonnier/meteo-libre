@@ -1,5 +1,11 @@
 package fr.meteolibre.app.ui.accueil
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,7 +87,7 @@ fun CarteIss(source: SourceIss, lieu: Lieu) {
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(Modifier.padding(14.dp), Arrangement.spacedBy(10.dp)) {
+        Box { Column(Modifier.padding(14.dp), Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.iss_titre), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             val p = passage
             // Une position vieille de plusieurs minutes serait fausse de milliers de kilomètres.
@@ -96,6 +102,13 @@ fun CarteIss(source: SourceIss, lieu: Lieu) {
                     Valeur(R.string.iss_cote, stringResource(if (p.actuel.auSoleil) R.string.iss_jour else R.string.iss_ombre))
                 }
             }
+        }
+            // Décorative, par-dessus le coin de la carte : le titre dit déjà de quoi il s'agit.
+            Image(
+                painterResource(R.drawable.iss_silhouette), null,
+                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp).width(112.dp),
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)),
+            )
         }
     }
 }

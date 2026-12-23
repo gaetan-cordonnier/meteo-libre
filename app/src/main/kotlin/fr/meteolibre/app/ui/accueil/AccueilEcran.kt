@@ -3,6 +3,11 @@ package fr.meteolibre.app.ui.accueil
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.FlowRow
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import fr.meteolibre.app.ui.theme.photoFond
+import fr.meteolibre.core.domain.fondMeteo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -45,6 +51,7 @@ import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
 import fr.meteolibre.core.domain.ErreurSource
 import fr.meteolibre.core.domain.temps
+import fr.meteolibre.core.domain.Tuile
 import java.time.ZoneId
 
 @StringRes
@@ -61,8 +68,11 @@ fun AccueilEcran(
     actualiser: () -> Unit,
     modifier: Modifier = Modifier,
     enTete: @Composable () -> Unit = {},
-    sousPluie: @Composable () -> Unit = {},
-    pied: @Composable () -> Unit = {},
+    eau: @Composable () -> Unit = {},
+    iss: @Composable () -> Unit = {},
+    photos: Boolean = false,
+    saints: Boolean = false,
+    ordre: List<Tuile> = Tuile.entries,
 ) {
     when (etat) {
         EtatAccueil.EnCours -> Box(modifier.fillMaxSize(), Alignment.Center) {
@@ -75,12 +85,12 @@ fun AccueilEcran(
             Text(stringResource(etat.erreur.message()))
             TextButton(actualiser) { Text(stringResource(R.string.reessayer)) }
         }
-        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier, enTete, sousPluie, pied)
+        is EtatAccueil.Contenu -> Contenu(etat, actualiser, modifier, enTete, eau, iss, photos, saints, ordre)
     }
 }
 
 @Composable
-private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit, sousPluie: @Composable () -> Unit, pied: @Composable () -> Unit) {
+private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit, eau: @Composable () -> Unit, iss: @Composable () -> Unit, photos: Boolean, saints: Boolean, ordre: List<Tuile>) {
     val fuseau = etat.previsions.lieu.fuseau
     val releve = heure(etat.previsions.releve, fuseau)
     Column(
@@ -96,14 +106,25 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
             )
         }
         enTete()
-        Bandeau(etat)
-        BandeHoraire(etat, fuseau)
-        CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
-        etat.pluie?.let { CartePluie(it, fuseau) }
-        sousPluie()
-        CarteSoleil(etat.previsions.lieu, etat.instant)
-        CarteEphemeride(etat.previsions.lieu, etat.instant)
-        pied()
+        Bandeau(etat, photos)
+        ordre.forEach { tuile ->
+            // La clé garde à chaque tuile son état quand elle change de place.
+            key(tuile) {
+                when (tuile) {
+                    Tuile.HEURES -> BandeHoraire(etat, fuseau)
+                    Tuile.QUINZAINE -> CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
+                    Tuile.PLUIE -> etat.pluie?.let { CartePluie(it, fuseau) }
+                    Tuile.EAU -> eau()
+                    Tuile.SOLEIL -> CarteSoleil(etat.previsions.lieu, etat.instant)
+                    Tuile.EPHEMERIDE -> CarteEphemeride(etat.previsions.lieu, etat.instant)
+                    Tuile.ISS -> iss()
+                    // Le calendrier des fêtes est français.
+                    Tuile.SAINTS -> if (saints && etat.previsions.lieu.pays == "FR") {
+                        CarteSaints(etat.previsions.lieu, etat.instant)
+                    }
+                }
+            }
+        }
         Text(
             stringResource(R.string.sources, releve),
             Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
@@ -114,15 +135,24 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
 }
 
 @Composable
-private fun Bandeau(etat: EtatAccueil.Contenu) {
+private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     val jetons = LocalJetons.current
     val heure = etat.maintenant
     val jour = etat.aujourdhui
     val temps = temps(heure?.codeMeteo, heure?.estJour ?: true)
+    val photo = photoFond(fondMeteo(heure?.codeMeteo, heure?.estJour ?: true).takeIf { photos })
     Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = jetons.bandeau, contentColor = jetons.surBandeau),
-    ) {
+        colors = CardDefaults.cardColors(
+            containerColor = jetons.bandeau,
+            // Sur une photo, du blanc sur voile sombre : lisible quel que soit le thème.
+            contentColor = if (photo == null) jetons.surBandeau else Color.White,
+        ),
+    ) { Box {
+        if (photo != null) {
+            Image(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.5f)))
+        }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             jour?.let { Text(dateLongue(it.date)) }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -138,7 +168,7 @@ private fun Bandeau(etat: EtatAccueil.Contenu) {
                 Mesure(R.string.min_max, "${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
             }
         }
-    }
+    } }
 }
 
 @Composable

@@ -7,12 +7,13 @@ Application météo pour Android, en français, sans publicité, sans traceur, s
 - Le temps qu'il fait, les heures à venir et 15 jours de prévisions.
 - La pluie dans l'heure.
 - La vigilance Météo-France, avec notifications.
-- Les restrictions d'eau, le soleil, la lune et la fête du jour.
+- Les restrictions d'eau, le soleil et la lune.
+- Les prénoms fêtés du jour, en bas de l'accueil, désactivables dans les paramètres.
 - Des cartes : radar, satellite et prévisions.
 - La mer et les marées, la montagne et le risque d'avalanche, la météo des forêts.
 - La position de la station spatiale internationale, désactivable dans les paramètres.
 
-Des fonds photo peuvent être activés dans les paramètres.
+Une photo selon la météo peut être activée dans les paramètres, derrière la carte du jour. L'ordre des autres tuiles de l'accueil s'y change aussi.
 
 La position actuelle est utilisée à l'ouverture. Vous pouvez aussi chercher une ville et l'ajouter aux favoris.
 
@@ -26,6 +27,33 @@ Il faut un téléphone sous **Android 8 ou plus récent**. L'application n'est p
 4. Au premier lancement, autorisez la position. Si vous refusez, choisissez une ville dans l'onglet **Villes**.
 
 Pour mettre à jour, installez la nouvelle version par-dessus : vos favoris, réglages et clé sont conservés.
+
+## Compiler soi-même
+
+Pour construire l'application à partir du code, avec votre propre signature et vos propres clés.
+
+1. Installez un **JDK 21** et le **SDK Android** (plateforme 37), par exemple avec [Android Studio](https://developer.android.com/studio).
+2. Récupérez le code :
+
+   ```sh
+   git clone https://github.com/gaetan-cordonnier/meteo-libre.git
+   cd meteo-libre
+   ```
+
+3. Indiquez où se trouve le SDK, si Android Studio ne l'a pas déjà fait : créez `local.properties` avec la ligne `sdk.dir=/chemin/vers/Android/Sdk`.
+4. Sur le téléphone, activez les **options pour les développeurs** puis le **débogage USB**, et branchez-le.
+5. Compilez et installez :
+
+   ```sh
+   ./gradlew :app:installDebug
+   ```
+
+   Pour un APK optimisé et signé par vous, suivez [docs/LIVRAISON.md](docs/LIVRAISON.md).
+6. Dans l'application, collez votre clé Météo-France (voir ci-dessous).
+
+**Aucune clé ne va dans le code ni dans l'APK** : chacun colle la sienne dans les paramètres. Les autres services utilisés n'en demandent pas.
+
+Une application signée avec votre clé ne peut pas remplacer celle téléchargée ici : désinstallez d'abord celle-ci, ce qui efface la clé, les favoris et les réglages.
 
 ## La clé Météo-France (gratuite)
 
@@ -73,14 +101,13 @@ Open-Meteo (CC BY 4.0), Météo-France (Licence Ouverte), geo.api.gouv.fr, Vigie
 
 ## Changer les photos de fond
 
-Les photos sont dans `app/src/main/assets/fonds/`, au format JPEG. Le nom du fichier dit quand il s'affiche :
+La photo apparaît dans la première carte d'« Aujourd'hui ». Les fichiers sont dans `app/src/main/assets/fonds/`, au format JPEG. Le nom dit quand chacun s'affiche :
 
 | Fichier | Affiché |
 |---|---|
 | `pluie.jpg`, `orage.jpg`, `neige.jpg`, `brouillard.jpg`, `couvert.jpg`, `soleil.jpg`, `nuit.jpg` | selon le temps du moment |
-| `mer.jpg`, `montagne.jpg`, `foret.jpg`, `eau.jpg` | sur la page correspondante |
 
-Sans fichier, le fond uni habituel reste. Une image en hauteur d'environ 1 200 pixels de large convient. Mettez à jour `CREDITS.txt`, augmentez `versionCode`, puis recompilez.
+Sans fichier, la couleur unie habituelle reste. Une image horizontale d'environ 1 200 × 900 pixels convient, sujet au centre. Mettez à jour `CREDITS.txt`, augmentez `versionCode`, puis recompilez.
 
 ## Développer
 
