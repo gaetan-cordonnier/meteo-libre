@@ -33,6 +33,11 @@ data class Reglages(
     val temperature: UniteTemperature = UniteTemperature.CELSIUS,
     val vent: UniteVent = UniteVent.KMH,
     val theme: Theme = Theme.SYSTEME,
+    val alerteVigilance: Boolean = false,
+    val resumeQuotidien: Boolean = false,
+    /** Minutes depuis minuit. */
+    val heureResume: Int = 7 * 60 + 30,
+    val alerteGeolocalisee: Boolean = false,
 )
 
 private val CARACTERES_DE_JETON = ('a'..'z') + ('A'..'Z') + ('0'..'9') + listOf('-', '_', '.', '=')

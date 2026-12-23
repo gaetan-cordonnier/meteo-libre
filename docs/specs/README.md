@@ -23,7 +23,7 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 17 | Vigilance : écran | 16 | sonnet | fait (écran à vérifier) |
 | 18 | Radar | 07 | sonnet | fait (écran à vérifier) |
 | 19 | Satellite et carte des prévisions | 18 | sonnet | fait (écran à vérifier) |
-| 20 | Notifications | 17 | sonnet | à faire |
+| 20 | Notifications | 17 | sonnet | fait (essai téléphone en attente) |
 | 21 | Forêts et eau | 17 | sonnet | à faire |
 | 22 | Montagne et marine | 07 | sonnet | à faire |
 | 23 | Finition et livraison | 01 à 22 | opus | à faire |

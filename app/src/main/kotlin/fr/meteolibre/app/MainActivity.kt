@@ -11,13 +11,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.res.painterResource
-import fr.meteolibre.app.stockage.Coffre
 import fr.meteolibre.app.ui.reglages.EtatReglages
 import fr.meteolibre.app.ui.reglages.ReglagesEcran
 import fr.meteolibre.app.ui.reglages.ReglagesViewModel
 import fr.meteolibre.app.ui.reglages.SourcesEcran
 import fr.meteolibre.app.ui.unites
-import fr.meteolibre.core.data.StockageReglages
 import fr.meteolibre.core.data.Theme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +42,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.meteolibre.app.notifications.planifier
 import fr.meteolibre.app.position.Localisation
 import fr.meteolibre.app.ui.Navigation
 import fr.meteolibre.app.ui.Onglet
@@ -63,18 +62,11 @@ import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
 import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
 import fr.meteolibre.core.domain.modules
-import fr.meteolibre.core.data.DepotPrevisions
-import fr.meteolibre.core.data.DepotVigilance
-import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.data.SourceCartes
-import fr.meteolibre.core.data.HttpJdk
-import fr.meteolibre.core.data.OpenMeteo
-import fr.meteolibre.core.data.Villes
 import fr.meteolibre.core.data.memeVille
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.LieuInitial
 import fr.meteolibre.core.domain.RaisonSansPosition
-import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -84,17 +76,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val http = HttpJdk()
-        val depot = DepotPrevisions(OpenMeteo(http), File(filesDir, "previsions"))
-        val geocodage = Geocodage(http)
-        val cartes = SourceCartes(http)
-        val localisation = Localisation(applicationContext, geocodage, getString(R.string.ma_position))
-        val fichierVilles = File(filesDir, "villes.json")
-        val stockageReglages = StockageReglages(File(filesDir, "reglages.json"))
-        val coffre = Coffre(applicationContext)
-        val vigilances = DepotVigilance(http, coffre::lire, File(filesDir, "vigilance"))
+        val conteneur = Conteneur(applicationContext)
+        val depot = conteneur.previsions
+        val geocodage = conteneur.geocodage
+        val localisation = conteneur.localisation
+        planifier(applicationContext, conteneur.reglages.lire(), remplacer = false)
         setContent {
-            val reglages = viewModel { ReglagesViewModel(stockageReglages, coffre) }
+            val reglages = viewModel {
+                ReglagesViewModel(conteneur.reglages, conteneur.coffre) { planifier(applicationContext, it, remplacer = true) }
+            }
             val etatReglages by reglages.etat.collectAsStateWithLifecycle()
             unites = etatReglages.reglages
             val sombre = when (etatReglages.reglages.theme) {
@@ -106,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 var page by rememberSaveable { mutableStateOf<Page?>(null) }
                 // L'onglet et la permission déjà demandée survivent au passage par les paramètres.
                 val memoire = rememberSaveableStateHolder()
-                val lieux = viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) }
+                val lieux = viewModel { LieuViewModel(conteneur.villes(), geocodage, localisation::autorisee, localisation::lieuActuel) }
                 // Ici pour rester actifs aussi quand les paramètres sont affichés.
                 LifecycleEventEffect(Lifecycle.Event.ON_START) { lieux.premierPlan() }
                 // Une rotation de l'écran n'est pas un retour au premier plan.
@@ -118,8 +108,8 @@ class MainActivity : ComponentActivity() {
                     viewModel { AccueilViewModel(depot::charger) },
                     lieux,
                     localisation,
-                    cartes,
-                    viewModel { VigilanceViewModel(vigilances::charger) },
+                    conteneur.cartes,
+                    viewModel { VigilanceViewModel(conteneur.vigilances::charger) },
                     { page = it },
                 ) tempsFavori@{ lieu ->
                     val chargement = depot.charger(lieu)

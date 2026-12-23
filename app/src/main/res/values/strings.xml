@@ -121,4 +121,22 @@
     <string name="attribution_radar">Radar : RainViewer, pluie observée · © OpenStreetMap, OpenFreeMap</string>
     <string name="attribution_satellite">Image : EUMETSAT · © OpenStreetMap, OpenFreeMap</string>
     <string name="attribution_previsions">Temps actuel : Open-Meteo · © OpenStreetMap, OpenFreeMap</string>
+    <string name="notifications">Notifications</string>
+    <string name="alerte_vigilance">Vigilance orange et rouge</string>
+    <string name="alerte_vigilance_detail">Votre département et vos favoris, 5 au plus</string>
+    <string name="alerte_vigilance_cle">Demande la clé Météo-France, plus bas</string>
+    <string name="resume_quotidien">Résumé quotidien</string>
+    <string name="resume_detail">Chaque jour vers %1$s</string>
+    <string name="heure_resume">Heure du résumé</string>
+    <string name="alerte_geolocalisee">Alerte géolocalisée</string>
+    <string name="alerte_geolocalisee_detail">Suit vos déplacements, demande la position en arrière-plan</string>
+    <string name="notifications_retard">Vérification périodique : une alerte peut arriver avec du retard. Sur Xiaomi, activez « Démarrage automatique » et retirez la restriction de batterie pour MétéoLibre.</string>
+    <string name="reglages_application">Ouvrir les réglages de l\'application</string>
+    <string name="alerte_orange">Vigilance orange (%1$s)</string>
+    <string name="alerte_rouge">Vigilance rouge (%1$s)</string>
+    <string name="alerte_levee">Fin de vigilance (%1$s)</string>
+    <string name="alerte_levee_texte">Plus de vigilance orange ou rouge</string>
+    <string name="alerte_periode">aujourd\'hui ou demain</string>
+    <string name="resume_titre">Météo à %1$s</string>
+    <string name="resume_pluie">pluie %1$d %%</string>
 </resources>

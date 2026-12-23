@@ -25,7 +25,11 @@ data class EtatReglages(
     val cleRefusee: Boolean = false,
 )
 
-class ReglagesViewModel(private val stockage: StockageReglages, private val coffre: CoffreCle) : ViewModel() {
+class ReglagesViewModel(
+    private val stockage: StockageReglages,
+    private val coffre: CoffreCle,
+    private val replanifier: (Reglages) -> Unit = {},
+) : ViewModel() {
     private val _etat = MutableStateFlow(etatInitial())
     val etat: StateFlow<EtatReglages> = _etat.asStateFlow()
 
@@ -35,7 +39,12 @@ class ReglagesViewModel(private val stockage: StockageReglages, private val coff
     }
 
     fun modifier(reglages: Reglages) {
+        val ancien = _etat.value.reglages
         stockage.ecrire(reglages)
+        // Les unités et le thème ne décalent pas les notifications prévues.
+        if (reglages.copy(temperature = ancien.temperature, vent = ancien.vent, theme = ancien.theme) != ancien) {
+            replanifier(reglages)
+        }
         _etat.update { it.copy(reglages = reglages) }
     }
 

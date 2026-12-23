@@ -1,6 +1,17 @@
 package fr.meteolibre.app.ui.reglages
 
+import android.Manifest
+import android.app.TimePickerDialog
 import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
 import androidx.annotation.RawRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +40,11 @@ import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.core.data.Reglages
 import fr.meteolibre.core.data.Theme
 import fr.meteolibre.core.data.UniteTemperature
 import fr.meteolibre.core.data.UniteVent
+import java.time.LocalTime
 import java.time.ZoneId
 
 @Composable
@@ -63,6 +76,7 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = marge),
         verticalArrangement = Arrangement.spacedBy(espacement),
     ) {
+        BlocNotifications(r, etat.cleRenseignee, modele::modifier)
         Text(stringResource(R.string.affichage), fontWeight = FontWeight.Bold)
         Bloc {
             Choix(stringResource(R.string.temperature), r.temperature.symbole) {
@@ -106,6 +120,83 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
             }
             Choix(stringResource(R.string.sources_licences), stringResource(R.string.voir), voirSources)
         }
+    }
+}
+
+@Composable
+private fun Interrupteur(nom: String, detail: String, actif: Boolean, changer: (Boolean) -> Unit) =
+    Row(
+        Modifier.fillMaxWidth().toggleable(actif, role = Role.Switch, onValueChange = changer).padding(vertical = 8.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(nom, fontWeight = FontWeight.SemiBold)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(actif, onCheckedChange = null)
+    }
+
+@Composable
+private fun BlocNotifications(r: Reglages, cleRenseignee: Boolean, modifier: (Reglages) -> Unit) {
+    val contexte = LocalContext.current
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val arrierePlan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { accordee ->
+        if (accordee) modifier(r.copy(alerteGeolocalisee = true))
+    }
+    fun autoriserNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val heure = LocalTime.of(r.heureResume / 60, r.heureResume % 60)
+
+    Text(stringResource(R.string.notifications), fontWeight = FontWeight.Bold)
+    Bloc {
+        Interrupteur(
+            stringResource(R.string.alerte_vigilance),
+            stringResource(if (cleRenseignee) R.string.alerte_vigilance_detail else R.string.alerte_vigilance_cle),
+            r.alerteVigilance,
+        ) {
+            if (it) autoriserNotifications()
+            modifier(r.copy(alerteVigilance = it))
+        }
+        Interrupteur(
+            stringResource(R.string.resume_quotidien),
+            stringResource(R.string.resume_detail, "%02d h %02d".format(heure.hour, heure.minute)),
+            r.resumeQuotidien,
+        ) {
+            if (it) autoriserNotifications()
+            modifier(r.copy(resumeQuotidien = it))
+        }
+        if (r.resumeQuotidien) {
+            Choix(stringResource(R.string.heure_resume), "%02d h %02d".format(heure.hour, heure.minute)) {
+                TimePickerDialog(
+                    contexte, { _, h, m -> modifier(r.copy(heureResume = h * 60 + m)) }, heure.hour, heure.minute, true,
+                ).show()
+            }
+        }
+        if (r.alerteVigilance) {
+            Interrupteur(
+                stringResource(R.string.alerte_geolocalisee), stringResource(R.string.alerte_geolocalisee_detail),
+                r.alerteGeolocalisee,
+            ) {
+                if (!it) {
+                    modifier(r.copy(alerteGeolocalisee = false))
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    arrierePlan.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                } else {
+                    modifier(r.copy(alerteGeolocalisee = true))
+                }
+            }
+        }
+    }
+    if (r.alerteVigilance || r.resumeQuotidien) {
+        Text(stringResource(R.string.notifications_retard), style = MaterialTheme.typography.bodySmall)
+        TextButton({
+            contexte.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexte.packageName, null)),
+            )
+        }) { Text(stringResource(R.string.reglages_application)) }
     }
 }
 

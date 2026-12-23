@@ -56,7 +56,7 @@ private fun nomCouleur(couleur: Couleur): Int = when (couleur) {
 
 /** Numéros de l'API Vigilance, repris des intégrations communautaires (pas de table officielle trouvée). */
 @StringRes
-private fun nomPhenomene(type: Int): Int = when (type) {
+internal fun nomPhenomene(type: Int): Int = when (type) {
     1 -> R.string.phenomene_vent
     2 -> R.string.phenomene_pluie_inondation
     3 -> R.string.phenomene_orages

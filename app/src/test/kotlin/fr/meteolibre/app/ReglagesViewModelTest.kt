@@ -2,7 +2,9 @@ package fr.meteolibre.app
 
 import fr.meteolibre.app.ui.reglages.CoffreCle
 import fr.meteolibre.app.ui.reglages.ReglagesViewModel
+import fr.meteolibre.core.data.Reglages
 import fr.meteolibre.core.data.StockageReglages
+import fr.meteolibre.core.data.Theme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,6 +36,15 @@ class ReglagesViewModelTest {
         m.enregistrerCle("n'importe quoi")
         assertEquals(cle, coffre.valeur)
         assertTrue(m.etat.value.cleRenseignee && m.etat.value.cleRefusee)
+    }
+
+    @Test fun replanificationSeulementPourLesNotifications() {
+        val planifies = mutableListOf<Reglages>()
+        val m = ReglagesViewModel(StockageReglages(File(dossier.root, "r.json")), coffre) { planifies += it }
+        m.modifier(Reglages(theme = Theme.SOMBRE))
+        assertTrue(planifies.isEmpty())
+        m.modifier(Reglages(theme = Theme.SOMBRE, resumeQuotidien = true))
+        assertEquals(1, planifies.size)
     }
 
     @Test fun effacement() {

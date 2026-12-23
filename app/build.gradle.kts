@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.lifecycle.runtime)
     implementation(libs.core.ktx)
     implementation(libs.maplibre)
+    implementation(libs.work)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)
