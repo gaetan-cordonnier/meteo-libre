@@ -18,6 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.heure
@@ -38,6 +44,7 @@ import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.Modules
 import fr.meteolibre.core.domain.PeriodeVigilance
 import java.time.Instant
+import kotlinx.coroutines.delay
 
 @StringRes
 private fun nomCouleur(couleur: Couleur): Int = when (couleur) {
@@ -66,11 +73,29 @@ private fun nomPhenomene(type: Int): Int = when (type) {
 private fun surCouleur(couleur: Couleur) =
     if (couleur == Couleur.JAUNE || couleur == Couleur.ORANGE) Color(0xFF12241F) else Color.White
 
+/** Heure courante, rafraîchie chaque minute et à chaque retour : une période finie disparaît. */
+@Composable
+private fun maintenant(): Instant {
+    var instant by remember { mutableStateOf(Instant.now()) }
+    LifecycleResumeEffect(Unit) {
+        instant = Instant.now()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            instant = Instant.now()
+        }
+    }
+    return instant
+}
+
 /** Bandeau de l'accueil, seulement à partir du jaune. */
 @Composable
 fun BandeauVigilance(etat: EtatVigilance, ouvrir: () -> Unit, modifier: Modifier = Modifier) {
     val contenu = etat as? EtatVigilance.Contenu ?: return
-    val periode = contenu.vigilance.periodes.first()
+    val vigilance = contenu.vigilance.valideA(maintenant()) ?: return
+    val periode = vigilance.periodes.first()
     if (periode.couleur == Couleur.VERT) return
     val noms = periode.phenomenes.filter { it.couleur == periode.couleur }
         .map { stringResource(nomPhenomene(it.type)).lowercase() }.joinToString(", ")
@@ -79,11 +104,19 @@ fun BandeauVigilance(etat: EtatVigilance, ouvrir: () -> Unit, modifier: Modifier
             .clickable(onClick = ouvrir).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
         Arrangement.SpaceBetween, Alignment.CenterVertically,
     ) {
-        Text(
-            stringResource(R.string.vigilance_bandeau, stringResource(nomCouleur(periode.couleur)).lowercase(), noms),
-            Modifier.weight(1f), color = surCouleur(periode.couleur), fontWeight = FontWeight.Bold,
-        )
-        Text("(${contenu.vigilance.departement}) ›", color = surCouleur(periode.couleur))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.vigilance_bandeau, stringResource(nomCouleur(periode.couleur)).lowercase(), noms),
+                color = surCouleur(periode.couleur), fontWeight = FontWeight.Bold,
+            )
+            if (contenu.erreur != null) {
+                Text(
+                    stringResource(R.string.vigilance_ancienne),
+                    color = surCouleur(periode.couleur), style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        Text("(${vigilance.departement}) ›", color = surCouleur(periode.couleur))
     }
 }
 
@@ -144,7 +177,9 @@ fun VigilanceEcran(
             is EtatVigilance.Contenu -> {
                 val releve: Instant = etat.vigilance.releve
                 if (etat.erreur != null) Text(stringResource(R.string.vigilance_ancienne), textAlign = TextAlign.Center)
-                etat.vigilance.periodes.forEach { Periode(it, lieu) }
+                val valide = etat.vigilance.valideA(maintenant())
+                if (valide == null) Text(stringResource(R.string.vigilance_inconnue), textAlign = TextAlign.Center)
+                valide?.periodes?.forEach { Periode(it, lieu) }
                 Text(
                     stringResource(
                         R.string.vigilance_releve,

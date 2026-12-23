@@ -21,6 +21,8 @@ class ReglagesTest {
         assertNull(nettoyerCle("bonjour"))
         assertNull(nettoyerCle(cle.substringBeforeLast('.')))
         assertNull(nettoyerCle("a.!!!.c"))
+        assertNull(nettoyerCle(cle + "\u200B"))
+        assertNull(nettoyerCle("\u2026" + cle))
     }
 
     @Test fun cleColleeAvecDesRetoursALaLigne() {

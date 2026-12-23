@@ -71,5 +71,16 @@ class VigilanceTest {
         assertNull(charger(depot(corps = null, heure = maintenant.plusSeconds(3 * 86400))).vigilance)
     }
 
+    @Test fun dateMalFormee() {
+        val corps = carte.replace("2026-12-23T09:00:07Z", "hier")
+        assertEquals(ErreurSource.Format, charger(depot(corps = corps)).erreur)
+    }
+
+    @Test fun lesPeriodesTermineesSontRetirees() {
+        val v = charger(depot()).vigilance!!
+        assertEquals(1, v.valideA(v.periodes[0].fin.plusSeconds(1))!!.periodes.size)
+        assertNull(v.valideA(v.periodes.last().fin))
+    }
+
     @Test fun departementAbsent() = assertNull(charger(depot(), "99").vigilance)
 }

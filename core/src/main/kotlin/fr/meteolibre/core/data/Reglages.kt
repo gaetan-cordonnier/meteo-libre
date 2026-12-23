@@ -35,6 +35,8 @@ data class Reglages(
     val theme: Theme = Theme.SYSTEME,
 )
 
+private val CARACTERES_DE_JETON = ('a'..'z') + ('A'..'Z') + ('0'..'9') + listOf('-', '_', '.', '=')
+
 private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
 class StockageReglages(private val fichier: File) {
@@ -60,6 +62,8 @@ class StockageReglages(private val fichier: File) {
 fun nettoyerCle(texte: String): String? {
     val cle = texte.filterNot { it.isWhitespace() }
     val parties = cle.split('.')
+    // Un caractère parasite ferait échouer l'en-tête HTTP, avec la clé dans le message d'erreur.
+    if (cle.any { it !in CARACTERES_DE_JETON }) return null
     return cle.takeIf { parties.size == 3 && parties.all { it.isNotEmpty() } && expirationCle(cle) != null }
 }
 

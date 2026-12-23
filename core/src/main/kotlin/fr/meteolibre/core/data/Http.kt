@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
+import java.time.DateTimeException
 
 data class ReponseHttp(val statut: Int, val corps: String)
 
@@ -37,11 +38,16 @@ suspend fun <T> Http.lire(url: String, entetes: Map<String, String> = emptyMap()
         get(url, entetes)
     } catch (e: IOException) {
         return Resultat.Echec(ErreurSource.Reseau)
+    } catch (e: IllegalArgumentException) {
+        // En-tête refusé : ne pas journaliser le message, qui peut contenir la clé.
+        return Resultat.Echec(ErreurSource.Cle)
     }
     return when (reponse.statut) {
         200 -> try {
             Resultat.Succes(decoder(reponse.corps))
         } catch (e: IllegalArgumentException) { // inclut SerializationException
+            Resultat.Echec(ErreurSource.Format)
+        } catch (e: DateTimeException) {
             Resultat.Echec(ErreurSource.Format)
         }
         401, 403 -> Resultat.Echec(ErreurSource.Cle)

@@ -70,4 +70,8 @@ data class PeriodeVigilance(
     val phenomenes: List<Phenomene>,
 )
 
-data class Vigilance(val departement: String, val releve: Instant, val periodes: List<PeriodeVigilance>)
+data class Vigilance(val departement: String, val releve: Instant, val periodes: List<PeriodeVigilance>) {
+    /** Sans les périodes terminées ; null s'il n'en reste aucune. */
+    fun valideA(instant: Instant): Vigilance? =
+        periodes.filter { it.fin > instant }.takeIf { it.isNotEmpty() }?.let { copy(periodes = it) }
+}

@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,12 +101,19 @@ class MainActivity : ComponentActivity() {
             }
             MeteoLibreTheme(sombre) {
                 var page by rememberSaveable { mutableStateOf<Page?>(null) }
+                // L'onglet et la permission déjà demandée survivent au passage par les paramètres.
+                val memoire = rememberSaveableStateHolder()
+                val lieux = viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) }
+                // Ici pour rester actifs aussi quand les paramètres sont affichés.
+                LifecycleEventEffect(Lifecycle.Event.ON_START) { lieux.premierPlan() }
+                // Une rotation de l'écran n'est pas un retour au premier plan.
+                LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!isChangingConfigurations) lieux.arrierePlan() }
                 if (page != null) {
                     BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
                     Sous(page!!, etatReglages, reglages) { page = it }
-                } else Application(
+                } else memoire.SaveableStateProvider("principal") { Application(
                     viewModel { AccueilViewModel(depot::charger) },
-                    viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) },
+                    lieux,
                     localisation,
                     viewModel { VigilanceViewModel(vigilances::charger) },
                     { page = it },
@@ -115,7 +123,7 @@ class MainActivity : ComponentActivity() {
                     val limite = Instant.now().minus(Duration.ofHours(1))
                     val actuelle = previsions.heures.firstOrNull { it.instant > limite } ?: return@tempsFavori null
                     TempsFavori(actuelle, chargement.erreur?.let { heure(previsions.releve, previsions.lieu.fuseau) })
-                }
+                } }
             }
         }
     }
@@ -136,7 +144,6 @@ private fun Application(
     val selection by lieux.selection.collectAsStateWithLifecycle()
     val villes by lieux.etat.collectAsStateWithLifecycle()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { lieux.suivrePosition() }
-    val activite = androidx.activity.compose.LocalActivity.current
 
     LaunchedEffect(Unit) {
         if (!demandee && !localisation.autorisee()) {
@@ -144,9 +151,6 @@ private fun Application(
             permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { lieux.premierPlan() }
-    // Une rotation de l'écran n'est pas un retour au premier plan.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (activite?.isChangingConfigurations != true) lieux.arrierePlan() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { accueil.actualiser() }
 
     val lieu = selection.lieuAffiche()
