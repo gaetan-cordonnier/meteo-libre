@@ -13,6 +13,7 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -42,6 +43,8 @@ fun Navigation(
     titre: String,
     sousTitre: String?,
     actions: @Composable () -> Unit,
+    ouvrirParametres: () -> Unit,
+    ouvrirSources: () -> Unit,
     contenu: @Composable (Modifier) -> Unit,
 ) {
     val tiroir = rememberDrawerState(DrawerValue.Closed)
@@ -51,7 +54,15 @@ fun Navigation(
         gesturesEnabled = tiroir.isOpen,
         drawerContent = {
             ModalDrawerSheet {
-                Column(Modifier.padding(24.dp)) { Text(stringResource(R.string.a_propos)) }
+                Column(Modifier.padding(12.dp)) {
+                    listOf(R.string.parametres to ouvrirParametres, R.string.sources_licences to ouvrirSources).forEach { (nom, ouvrir) ->
+                        NavigationDrawerItem(
+                            label = { Text(stringResource(nom)) }, selected = false,
+                            onClick = { portee.launch { tiroir.close() }; ouvrir() },
+                        )
+                    }
+                    Text(stringResource(R.string.a_propos), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
     ) {

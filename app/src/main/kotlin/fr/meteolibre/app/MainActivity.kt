@@ -2,6 +2,23 @@ package fr.meteolibre.app
 
 import android.Manifest
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.res.painterResource
+import fr.meteolibre.app.stockage.Coffre
+import fr.meteolibre.app.ui.reglages.EtatReglages
+import fr.meteolibre.app.ui.reglages.ReglagesEcran
+import fr.meteolibre.app.ui.reglages.ReglagesViewModel
+import fr.meteolibre.app.ui.reglages.SourcesEcran
+import fr.meteolibre.app.ui.unites
+import fr.meteolibre.core.data.StockageReglages
+import fr.meteolibre.core.data.Theme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -66,12 +83,27 @@ class MainActivity : ComponentActivity() {
         val geocodage = Geocodage(http)
         val localisation = Localisation(applicationContext, geocodage, getString(R.string.ma_position))
         val fichierVilles = File(filesDir, "villes.json")
+        val stockageReglages = StockageReglages(File(filesDir, "reglages.json"))
+        val coffre = Coffre(applicationContext)
         setContent {
-            MeteoLibreTheme {
-                Application(
+            val reglages = viewModel { ReglagesViewModel(stockageReglages, coffre) }
+            val etatReglages by reglages.etat.collectAsStateWithLifecycle()
+            unites = etatReglages.reglages
+            val sombre = when (etatReglages.reglages.theme) {
+                Theme.SYSTEME -> isSystemInDarkTheme()
+                Theme.CLAIR -> false
+                Theme.SOMBRE -> true
+            }
+            MeteoLibreTheme(sombre) {
+                var page by rememberSaveable { mutableStateOf<Page?>(null) }
+                if (page != null) {
+                    BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
+                    Sous(page!!, etatReglages, reglages) { page = it }
+                } else Application(
                     viewModel { AccueilViewModel(depot::charger) },
                     viewModel { LieuViewModel(Villes(fichierVilles), geocodage, localisation::autorisee, localisation::lieuActuel) },
                     localisation,
+                    { page = it },
                 ) tempsFavori@{ lieu ->
                     val chargement = depot.charger(lieu)
                     val previsions = chargement.previsions ?: return@tempsFavori null
@@ -89,6 +121,7 @@ private fun Application(
     accueil: AccueilViewModel,
     lieux: LieuViewModel,
     localisation: Localisation,
+    ouvrir: (Page) -> Unit,
     tempsActuel: suspend (Lieu) -> TempsFavori?,
 ) {
     var onglet by rememberSaveable { mutableStateOf(Onglet.AUJOURDHUI) }
@@ -142,6 +175,8 @@ private fun Application(
                 Favori(villes.favoris.any { it.memeVille(lieu) }) { lieux.basculerFavori(lieu) }
             }
         },
+        ouvrirParametres = { ouvrir(Page.PARAMETRES) },
+        ouvrirSources = { ouvrir(Page.SOURCES) },
     ) { modifier ->
         when (onglet) {
             Onglet.AUJOURDHUI -> when {
@@ -166,6 +201,28 @@ private fun Application(
                 Text(stringResource(R.string.bientot))
             }
         }
+    }
+}
+
+private enum class Page { PARAMETRES, SOURCES }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Sous(page: Page, etat: EtatReglages, modele: ReglagesViewModel, aller: (Page?) -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(if (page == Page.SOURCES) R.string.sources_licences else R.string.parametres)) },
+                navigationIcon = {
+                    IconButton({ aller(if (page == Page.SOURCES) Page.PARAMETRES else null) }) {
+                        Icon(painterResource(R.drawable.ic_retour), stringResource(R.string.retour))
+                    }
+                },
+            )
+        },
+    ) { marges ->
+        if (page == Page.SOURCES) SourcesEcran(Modifier.padding(marges))
+        else ReglagesEcran(etat, modele, { aller(Page.SOURCES) }, Modifier.padding(marges))
     }
 }
 

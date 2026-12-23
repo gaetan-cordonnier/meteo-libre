@@ -40,6 +40,7 @@ import fr.meteolibre.app.ui.IconeMeteo
 import fr.meteolibre.app.ui.degres
 import fr.meteolibre.app.ui.entier
 import fr.meteolibre.app.ui.jourCourt
+import fr.meteolibre.app.ui.vitesse
 import fr.meteolibre.app.ui.theme.LocalJetons
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
@@ -134,7 +135,7 @@ private fun Detail(detail: DetailJour) {
                     val estJour = tranche.moment == Moment.MATIN || tranche.moment == Moment.APRES_MIDI
                     IconeMeteo(temps(tranche.codeMeteo, estJour), Modifier.size(30.dp))
                     Text(degres(tranche.temperature), fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.kmh, entier(tranche.vent)), style = MaterialTheme.typography.bodySmall)
+                    Text(vitesse(tranche.vent), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -142,7 +143,7 @@ private fun Detail(detail: DetailJour) {
             stringResource(
                 R.string.detail_jour,
                 degres(detail.tranches.mapNotNull { it.ressenti }.minOrNull()),
-                entier(detail.jour.rafales),
+                vitesse(detail.jour.rafales),
                 entier(detail.jour.uv),
             ),
             style = MaterialTheme.typography.bodySmall,

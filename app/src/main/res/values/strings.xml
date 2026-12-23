@@ -20,7 +20,6 @@
     <string name="rafales">Rafales</string>
     <string name="uv">UV</string>
     <string name="min_max">Min / max</string>
-    <string name="kmh">%1$s km/h</string>
     <string name="maintenant">Maint.</string>
     <string name="sources">Prévisions Open-Meteo, modèles Météo-France, ECMWF, ICON, GFS et UKMO (CC BY 4.0) · actualisé à %1$s</string>
     <string name="a_propos">Sources : Open-Meteo (CC BY 4.0) et Météo-France. Application sans publicité ni traceur.</string>
@@ -56,7 +55,7 @@
     <string name="apres_midi">Après-midi</string>
     <string name="soir">Soir</string>
     <string name="nuit">Nuit</string>
-    <string name="detail_jour">Ressenti minimal %1$s · Rafales %2$s km/h · UV %3$s</string>
+    <string name="detail_jour">Ressenti minimal %1$s · Rafales %2$s · UV %3$s</string>
     <string name="fiabilite_moindre_modeles">À partir du %1$d : sans le modèle Météo-France, fiabilité moindre</string>
     <string name="fiabilite_moindre">À partir du %1$d : échéance lointaine, fiabilité moindre</string>
     <string name="heure_locale">Heure locale %1$s</string>
@@ -70,4 +69,23 @@
     <string name="graphe_soleil">Position du soleil et de la lune</string>
     <string name="ephemeride">Éphéméride</string>
     <string name="fete">Fête : %1$s</string>
+    <string name="parametres">Paramètres</string>
+    <string name="sources_licences">Sources et licences</string>
+    <string name="voir">Voir</string>
+    <string name="retour">Retour</string>
+    <string name="affichage">Affichage</string>
+    <string name="temperature">Température</string>
+    <string name="theme">Thème</string>
+    <string name="theme_systeme">Système</string>
+    <string name="theme_clair">Clair</string>
+    <string name="theme_sombre">Sombre</string>
+    <string name="donnees">Données</string>
+    <string name="cle_titre">Clé API Météo-France</string>
+    <string name="cle_absente">Non renseignée. Copiez la clé puis appuyez sur Coller.</string>
+    <string name="cle_presente">Enregistrée</string>
+    <string name="cle_expire">Enregistrée, valable jusqu\'au %1$s</string>
+    <string name="cle_invalide">Le presse-papiers ne contient pas une clé complète</string>
+    <string name="coller">Coller</string>
+    <string name="effacer">Effacer</string>
+    <string name="attributions">Prévisions : Open-Meteo (CC BY 4.0), à partir des modèles de Météo-France, ECMWF, DWD, NOAA et Met Office.\nVigilance : Météo-France (Licence Ouverte).\nCommunes : geo.api.gouv.fr.\nAstronomie : calculée sur le téléphone.\n\nApplication sans publicité ni traceur.</string>
 </resources>

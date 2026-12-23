@@ -37,6 +37,7 @@ import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.degres
 import fr.meteolibre.app.ui.entier
 import fr.meteolibre.app.ui.heure
+import fr.meteolibre.app.ui.vitesse
 import fr.meteolibre.app.ui.theme.LocalJetons
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
@@ -117,8 +118,8 @@ private fun Bandeau(etat: EtatAccueil.Contenu) {
             }
             Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                Mesure(R.string.vent, stringResource(R.string.kmh, entier(heure?.vent)))
-                Mesure(R.string.rafales, stringResource(R.string.kmh, entier(heure?.rafales)))
+                Mesure(R.string.vent, vitesse(heure?.vent))
+                Mesure(R.string.rafales, vitesse(heure?.rafales))
                 Mesure(R.string.uv, entier(heure?.uv))
                 Mesure(R.string.min_max, "${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
             }

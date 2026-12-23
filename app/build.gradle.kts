@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.compose.preview)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.runtime)
+    implementation(libs.core.ktx)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)
