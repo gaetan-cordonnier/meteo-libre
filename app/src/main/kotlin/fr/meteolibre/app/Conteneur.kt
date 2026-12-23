@@ -10,6 +10,8 @@ import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.data.HttpJdk
 import fr.meteolibre.core.data.OpenMeteo
 import fr.meteolibre.core.data.SourceCartes
+import fr.meteolibre.core.data.SourceEau
+import fr.meteolibre.core.data.SourceForets
 import fr.meteolibre.core.data.StockageReglages
 import fr.meteolibre.core.data.Villes
 import java.io.File
@@ -23,6 +25,8 @@ class Conteneur(contexte: Context) {
     val coffre = Coffre(application)
     val geocodage = Geocodage(http)
     val cartes = SourceCartes(http)
+    val eau = SourceEau(http)
+    val forets = SourceForets(http, coffre::lire)
     val previsions = DepotPrevisions(OpenMeteo(http), File(dossier, "previsions"))
     val vigilances = DepotVigilance(http, coffre::lire, File(dossier, "vigilance"))
     val localisation = Localisation(application, geocodage, application.getString(R.string.ma_position))

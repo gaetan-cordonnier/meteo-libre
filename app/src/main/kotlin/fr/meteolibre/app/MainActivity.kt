@@ -18,6 +18,7 @@ import fr.meteolibre.app.ui.reglages.SourcesEcran
 import fr.meteolibre.app.ui.unites
 import fr.meteolibre.core.data.Theme
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -58,6 +59,8 @@ import fr.meteolibre.app.ui.villes.LieuViewModel
 import fr.meteolibre.app.ui.villes.Selection
 import fr.meteolibre.app.ui.villes.TempsFavori
 import fr.meteolibre.app.ui.villes.VillesEcran
+import fr.meteolibre.app.ui.themes.EauEcran
+import fr.meteolibre.app.ui.themes.ForetsEcran
 import fr.meteolibre.app.ui.vigilance.BandeauVigilance
 import fr.meteolibre.app.ui.vigilance.VigilanceEcran
 import fr.meteolibre.app.ui.vigilance.VigilanceViewModel
@@ -103,7 +106,16 @@ class MainActivity : ComponentActivity() {
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!isChangingConfigurations) lieux.arrierePlan() }
                 if (page != null) {
                     BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
-                    Sous(page!!, etatReglages, reglages) { page = it }
+                    val selection by lieux.selection.collectAsStateWithLifecycle()
+                    Sous(page!!, { page = it }) { modifier ->
+                        val lieu = selection.lieuAffiche()
+                        when (page!!) {
+                            Page.PARAMETRES -> ReglagesEcran(etatReglages, reglages, { page = Page.SOURCES }, modifier)
+                            Page.SOURCES -> SourcesEcran(modifier)
+                            Page.FORETS -> ForetsEcran(conteneur.forets, { page = Page.PARAMETRES }, modifier)
+                            Page.EAU -> if (lieu != null) EauEcran(conteneur.eau, lieu, modifier)
+                        }
+                    }
                 } else memoire.SaveableStateProvider("principal") { Application(
                     viewModel { AccueilViewModel(depot::charger) },
                     lieux,
@@ -184,8 +196,14 @@ private fun Application(
                 Favori(villes.favoris.any { it.memeVille(lieu) }) { lieux.basculerFavori(lieu) }
             }
         },
-        ouvrirParametres = { ouvrir(Page.PARAMETRES) },
-        ouvrirSources = { ouvrir(Page.SOURCES) },
+        entrees = buildList {
+            // Services propres à la France : masqués ailleurs.
+            if (lieu != null && modules(lieu).servicesFrancais) {
+                Page.entries.filter { it.france }.forEach { add(it.titre to { ouvrir(it) }) }
+            }
+            add(R.string.parametres to { ouvrir(Page.PARAMETRES) })
+            add(R.string.sources_licences to { ouvrir(Page.SOURCES) })
+        },
     ) { modifier ->
         when (onglet) {
             Onglet.AUJOURDHUI -> when {
@@ -216,15 +234,18 @@ private fun Application(
     }
 }
 
-private enum class Page { PARAMETRES, SOURCES }
+private enum class Page(@StringRes val titre: Int, val france: Boolean = false) {
+    FORETS(R.string.forets, true), EAU(R.string.eau, true),
+    PARAMETRES(R.string.parametres), SOURCES(R.string.sources_licences),
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sous(page: Page, etat: EtatReglages, modele: ReglagesViewModel, aller: (Page?) -> Unit) {
+private fun Sous(page: Page, aller: (Page?) -> Unit, contenu: @Composable (Modifier) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (page == Page.SOURCES) R.string.sources_licences else R.string.parametres)) },
+                title = { Text(stringResource(page.titre)) },
                 navigationIcon = {
                     IconButton({ aller(if (page == Page.SOURCES) Page.PARAMETRES else null) }) {
                         Icon(painterResource(R.drawable.ic_retour), stringResource(R.string.retour))
@@ -232,10 +253,7 @@ private fun Sous(page: Page, etat: EtatReglages, modele: ReglagesViewModel, alle
                 },
             )
         },
-    ) { marges ->
-        if (page == Page.SOURCES) SourcesEcran(Modifier.padding(marges))
-        else ReglagesEcran(etat, modele, { aller(Page.SOURCES) }, Modifier.padding(marges))
-    }
+    ) { marges -> contenu(Modifier.padding(marges)) }
 }
 
 @Composable

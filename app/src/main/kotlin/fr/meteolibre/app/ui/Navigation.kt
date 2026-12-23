@@ -43,8 +43,7 @@ fun Navigation(
     titre: String,
     sousTitre: String?,
     actions: @Composable () -> Unit,
-    ouvrirParametres: () -> Unit,
-    ouvrirSources: () -> Unit,
+    entrees: List<Pair<Int, () -> Unit>>,
     contenu: @Composable (Modifier) -> Unit,
 ) {
     val tiroir = rememberDrawerState(DrawerValue.Closed)
@@ -55,7 +54,7 @@ fun Navigation(
         drawerContent = {
             ModalDrawerSheet {
                 Column(Modifier.padding(12.dp)) {
-                    listOf(R.string.parametres to ouvrirParametres, R.string.sources_licences to ouvrirSources).forEach { (nom, ouvrir) ->
+                    entrees.forEach { (nom, ouvrir) ->
                         NavigationDrawerItem(
                             label = { Text(stringResource(nom)) }, selected = false,
                             onClick = { portee.launch { tiroir.close() }; ouvrir() },

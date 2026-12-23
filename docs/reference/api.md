@@ -10,7 +10,7 @@
 | Forêts (clé) | `.../DPMeteoForets/v1/carte/encours` : 404 `no matching blob` le 23/12/2026 (sans doute hors saison, à confirmer) |
 | Avalanche, massifs (clé) | `.../DPBRA/v1/liste-massifs` (GeoJSON) |
 | Avalanche, bulletin (clé) | `.../DPBRA/v1/massif/BRA?id-massif=N&format=xml` |
-| Eau | `https://api.vigieau.gouv.fr/api/zones?lat=..&lon=..` |
+| Eau | `https://api.vigieau.gouv.fr/api/zones?lat=..&lon=..` (`niveauGravite`, `type` AEP/SUP/SOU, `[]` sans restriction) |
 | Radar | `https://api.rainviewer.com/public/weather-maps.json` (`nowcast` vide ; zoom 7 max) |
 | Satellite | WMS `https://view.eumetsat.int/geoserver/wms`, couche `mtg_fd:rgb_geocolour` |
 
