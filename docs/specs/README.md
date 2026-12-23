@@ -33,5 +33,6 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 - Rappels d'expiration de la clé Météo-France (bandeau et notification) : testés dans core, pas encore vus à l'écran.
 - Carte des restrictions d'eau (jauge à 4 niveaux) sur l'accueil, sous la pluie dans l'heure.
 - Version 0.3.0 : l'onglet « 15 jours » est remplacé par une carte à faire glisser sur l'accueil, sans mention du modèle Météo-France (remplace ce point de la spec d'origine).
+- Version 1.1.0 : cinq couleurs claires et cinq sombres, accessibilité (taille du texte, contraste, noir et blanc), photos de nuit couverte et pluvieuse, prochains passages de la station spatiale, roues de chargement, tuiles à faire glisser.
 - Version 1.0.0 : photo selon la météo dans la première carte, illustrations à côté des titres, icônes du menu et sources en bas, tuiles de l'accueil réordonnables, fête du jour en option, silhouette de la station.
 - Version 0.4.0 : photo selon la météo, au choix, dans la première carte d'« Aujourd'hui » (app/src/main/assets/fonds/, voir README) et station spatiale en bas d'« Aujourd'hui », désactivable.
