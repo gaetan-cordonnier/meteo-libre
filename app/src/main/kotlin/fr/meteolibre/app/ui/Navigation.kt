@@ -57,7 +57,8 @@ fun Navigation(
                     entrees.forEach { (nom, ouvrir) ->
                         NavigationDrawerItem(
                             label = { Text(stringResource(nom)) }, selected = false,
-                            onClick = { portee.launch { tiroir.close() }; ouvrir() },
+                            // Fermé avant de changer de page, sinon il est restauré ouvert au retour.
+                            onClick = { portee.launch { tiroir.snapTo(DrawerValue.Closed); ouvrir() } },
                         )
                     }
                     Text(stringResource(R.string.a_propos), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)

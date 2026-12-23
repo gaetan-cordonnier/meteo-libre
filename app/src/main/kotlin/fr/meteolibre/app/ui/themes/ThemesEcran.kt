@@ -104,7 +104,7 @@ private fun Zone(zone: ZoneEau) = Carte {
         if (niveau.second == Couleur.ROUGE) Color.White else Color(0xFF12241F),
     )
     zone.finValidite?.let { fin ->
-        runCatching { LocalDate.parse(fin) }.getOrNull()?.let { Text(stringResource(R.string.eau_jusqu_au, dateLongue(it))) }
+        runCatching { LocalDate.parse(fin) }.getOrNull()?.let { Text(stringResource(R.string.eau_jusqu_au, dateLongue(it).replaceFirstChar(Char::lowercase))) }
     }
     if (zone.usages.isNotEmpty()) {
         TextButton({ detail = !detail }) {
