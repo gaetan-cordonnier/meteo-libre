@@ -2,13 +2,12 @@ package fr.meteolibre.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -19,12 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,8 +36,14 @@ enum class Onglet(@StringRes val nom: Int, @DrawableRes val icone: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Navigation(titre: String, aujourdhui: @Composable (Modifier) -> Unit) {
-    var onglet by rememberSaveable { mutableStateOf(Onglet.AUJOURDHUI) }
+fun Navigation(
+    onglet: Onglet,
+    changer: (Onglet) -> Unit,
+    titre: String,
+    sousTitre: String?,
+    actions: @Composable () -> Unit,
+    contenu: @Composable (Modifier) -> Unit,
+) {
     val tiroir = rememberDrawerState(DrawerValue.Closed)
     val portee = rememberCoroutineScope()
     ModalNavigationDrawer(
@@ -58,12 +58,20 @@ fun Navigation(titre: String, aujourdhui: @Composable (Modifier) -> Unit) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(titre) },
+                    title = {
+                        Column {
+                            Text(titre)
+                            sousTitre?.let {
+                                Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    },
                     navigationIcon = {
                         IconButton({ portee.launch { tiroir.open() } }) {
                             Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu))
                         }
                     },
+                    actions = { actions() },
                 )
             },
             bottomBar = {
@@ -71,17 +79,13 @@ fun Navigation(titre: String, aujourdhui: @Composable (Modifier) -> Unit) {
                     Onglet.entries.forEach {
                         NavigationBarItem(
                             selected = it == onglet,
-                            onClick = { onglet = it },
+                            onClick = { changer(it) },
                             icon = { Icon(painterResource(it.icone), contentDescription = null) },
                             label = { Text(stringResource(it.nom)) },
                         )
                     }
                 }
             },
-        ) { marges ->
-            val modifier = Modifier.padding(marges)
-            if (onglet == Onglet.AUJOURDHUI) aujourdhui(modifier)
-            else Box(modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(R.string.bientot)) }
-        }
+        ) { marges -> contenu(Modifier.padding(marges)) }
     }
 }

@@ -12,8 +12,8 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 06 | Cache hors ligne | 03 | sonnet | fait |
 | 07 | Accueil | 03 04 05 06 | sonnet | fait (essai téléphone en attente) |
 | 08 | Pluie dans l'heure | 07 | sonnet | fait (essai téléphone en attente) |
-| 09 | Position au lancement | 07 | sonnet | à faire |
-| 10 | Recherche et favoris | 09 | sonnet | à faire |
+| 09 | Position au lancement | 07 | sonnet | fait (essai téléphone en attente) |
+| 10 | Recherche et favoris | 09 | sonnet | fait (essai téléphone en attente) |
 | 11 | Quinze jours | 07 | sonnet | à faire |
 | 12 | Voyage | 09 10 11 | sonnet | à faire |
 | 13 | Calculs astronomiques | 02 | opus | à faire |

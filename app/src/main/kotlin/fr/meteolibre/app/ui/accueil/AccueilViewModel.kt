@@ -36,15 +36,26 @@ sealed interface EtatAccueil {
 }
 
 class AccueilViewModel(
-    private val lieu: Lieu,
     private val charger: suspend (Lieu, Boolean) -> Chargement,
     private val horloge: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val _etat = MutableStateFlow<EtatAccueil>(EtatAccueil.EnCours)
     val etat: StateFlow<EtatAccueil> = _etat.asStateFlow()
     private var enCours: Job? = null
+    private var lieu: Lieu? = null
+
+    fun afficher(nouveau: Lieu) {
+        if (nouveau != lieu) {
+            lieu = nouveau
+            enCours?.cancel()
+            enCours = null
+            _etat.value = EtatAccueil.EnCours
+        }
+        actualiser()
+    }
 
     fun actualiser(forcer: Boolean = false) {
+        val lieu = lieu ?: return
         if (enCours?.isActive == true) return
         if (_etat.value is EtatAccueil.Erreur) _etat.value = EtatAccueil.EnCours
         enCours = viewModelScope.launch { _etat.value = etat(charger(lieu, forcer)) }

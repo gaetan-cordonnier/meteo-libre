@@ -40,14 +40,14 @@ class AccueilViewModelTest {
     @After fun apres() = Dispatchers.resetMain()
 
     private fun modele(reponse: () -> Chargement) =
-        AccueilViewModel(lille, { _, _ -> reponse() }, Clock.fixed(maintenant, ZoneOffset.UTC))
+        AccueilViewModel({ _, _ -> reponse() }, Clock.fixed(maintenant, ZoneOffset.UTC))
 
     @Test fun chargementAvantLaPremiereReponse() =
         assertEquals(EtatAccueil.EnCours, modele { Chargement(previsions) }.etat.value)
 
     @Test fun contenuAvecLHeureEnCoursEtVingtQuatreHeures() {
         val m = modele { Chargement(previsions) }
-        m.actualiser()
+        m.afficher(lille)
         val contenu = m.etat.value as EtatAccueil.Contenu
         assertEquals(Instant.parse("2026-12-23T11:00:00Z"), contenu.maintenant!!.instant)
         assertEquals(24, contenu.prochaines.size)
@@ -58,7 +58,7 @@ class AccueilViewModelTest {
     @Test fun erreurSansCachePuisReprise() {
         var reponse = Chargement(null, ErreurSource.Reseau)
         val m = modele { reponse }
-        m.actualiser()
+        m.afficher(lille)
         assertEquals(EtatAccueil.Erreur(ErreurSource.Reseau), m.etat.value)
         reponse = Chargement(previsions)
         m.actualiser()
@@ -67,7 +67,7 @@ class AccueilViewModelTest {
 
     @Test fun horsLigneAvecCache() {
         val m = modele { Chargement(previsions, ErreurSource.Reseau) }
-        m.actualiser()
+        m.afficher(lille)
         assertEquals(ErreurSource.Reseau, (m.etat.value as EtatAccueil.Contenu).erreur)
     }
 }

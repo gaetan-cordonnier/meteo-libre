@@ -33,4 +33,20 @@
     <string name="pluie_attendue">Pluie %1$s attendue vers %2$s</string>
     <string name="pluie_jusqu_a">Pluie %1$s, fin vers %2$s</string>
     <string name="pluie_toute_l_heure">Pluie %1$s pendant toute l\'heure</string>
+    <string name="rechercher">Rechercher une ville</string>
+    <string name="recherche_impossible">Recherche impossible, vérifiez la connexion</string>
+    <string name="aucune_ville">Aucune ville trouvée</string>
+    <string name="ma_position">Ma position</string>
+    <string name="favoris">Favoris</string>
+    <string name="trier">Trier</string>
+    <string name="terminer">Terminer</string>
+    <string name="monter">Monter</string>
+    <string name="descendre">Descendre</string>
+    <string name="ajouter_favori">Ajouter aux favoris</string>
+    <string name="retirer_favori">Retirer des favoris</string>
+    <string name="recherche_position">Recherche de votre position</string>
+    <string name="position_de">Position de %1$s</string>
+    <string name="position_refusee">Position non autorisée</string>
+    <string name="position_indisponible">Position indisponible</string>
+    <string name="chercher_ville">Chercher une ville</string>
 </resources>
