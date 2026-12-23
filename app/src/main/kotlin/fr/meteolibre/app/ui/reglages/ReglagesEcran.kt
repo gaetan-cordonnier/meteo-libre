@@ -1,11 +1,39 @@
 package fr.meteolibre.app.ui.reglages
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.zIndex
+import fr.meteolibre.core.domain.placer
+import kotlin.math.abs
+import fr.meteolibre.core.data.TailleTexte
 import fr.meteolibre.core.domain.ordreTuiles
-import fr.meteolibre.core.domain.deplacer
 import fr.meteolibre.core.domain.Tuile
 import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import fr.meteolibre.app.ui.theme.palette
+import fr.meteolibre.core.data.TeinteClaire
+import fr.meteolibre.core.data.TeinteSombre
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.ClipboardManager
@@ -72,6 +100,51 @@ private fun Choix(nom: String, valeur: String, suivant: () -> Unit) =
         Text(valeur, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
+/** Une pastille par couleur ; la couleur choisie est cerclée et nommée. */
+@Composable
+private fun <T> Pastilles(nom: String, choisie: T, valeurs: List<Pair<T, Pair<Int, Color>>>, choisir: (T) -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            Text(nom, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(valeurs.first { it.first == choisie }.second.first), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(Modifier.fillMaxWidth().selectableGroup(), Arrangement.SpaceBetween) {
+            valeurs.forEach { (valeur, apparence) ->
+                val (libelle, couleur) = apparence
+                val description = stringResource(libelle)
+                Box(
+                    Modifier.size(48.dp)
+                        .selectable(valeur == choisie, role = Role.RadioButton) { choisir(valeur) }
+                        .semantics { contentDescription = description },
+                    Alignment.Center,
+                ) {
+                    val cercle = if (valeur == choisie) {
+                        Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                    } else {
+                        Modifier.border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
+                    }
+                    Box(Modifier.size(36.dp).background(couleur, CircleShape).then(cercle))
+                }
+            }
+        }
+    }
+
+private val TeinteClaire.nom: Int get() = when (this) {
+    TeinteClaire.BLEU -> R.string.couleur_bleu_pale
+    TeinteClaire.VERT -> R.string.couleur_vert_pale
+    TeinteClaire.ROSE -> R.string.couleur_rose
+    TeinteClaire.GRIS -> R.string.couleur_gris_clair
+    TeinteClaire.MAUVE -> R.string.couleur_mauve_pale
+}
+
+private val TeinteSombre.nom: Int get() = when (this) {
+    TeinteSombre.BLEU -> R.string.couleur_bleu_fonce
+    TeinteSombre.VERT -> R.string.couleur_vert_fonce
+    TeinteSombre.MARRON -> R.string.couleur_marron
+    TeinteSombre.GRIS -> R.string.couleur_gris_fonce
+    TeinteSombre.VIOLET -> R.string.couleur_violet_fonce
+}
+
 private fun <T : Enum<T>> suivant(valeurs: List<T>, actuelle: T) = valeurs[(actuelle.ordinal + 1) % valeurs.size]
 
 @Composable
@@ -101,6 +174,14 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
                     },
                 ),
             ) { modele.modifier(r.copy(theme = suivant(Theme.entries, r.theme))) }
+            Pastilles(
+                stringResource(R.string.couleur_claire), r.couleurClaire,
+                TeinteClaire.entries.map { it to (it.nom to it.palette.couleurs.secondaryContainer) },
+            ) { modele.modifier(r.copy(couleurClaire = it)) }
+            Pastilles(
+                stringResource(R.string.couleur_sombre), r.couleurSombre,
+                TeinteSombre.entries.map { it to (it.nom to it.palette.bandeau) },
+            ) { modele.modifier(r.copy(couleurSombre = it)) }
             Interrupteur(stringResource(R.string.fonds_photo), stringResource(R.string.fonds_photo_detail), r.photos) {
                 modele.modifier(r.copy(photos = it))
             }
@@ -109,6 +190,25 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
             }
             Interrupteur(stringResource(R.string.saints_titre), stringResource(R.string.saints_reglage), r.saints) {
                 modele.modifier(r.copy(saints = it))
+            }
+        }
+        Text(stringResource(R.string.accessibilite), fontWeight = FontWeight.Bold)
+        Bloc {
+            Choix(
+                stringResource(R.string.taille_texte),
+                stringResource(
+                    when (r.tailleTexte) {
+                        TailleTexte.NORMALE -> R.string.taille_normale
+                        TailleTexte.GRANDE -> R.string.taille_grande
+                        TailleTexte.TRES_GRANDE -> R.string.taille_tres_grande
+                    },
+                ),
+            ) { modele.modifier(r.copy(tailleTexte = suivant(TailleTexte.entries, r.tailleTexte))) }
+            Interrupteur(stringResource(R.string.contraste), stringResource(R.string.contraste_detail), r.contraste) {
+                modele.modifier(r.copy(contraste = it))
+            }
+            Interrupteur(stringResource(R.string.monochrome), stringResource(R.string.monochrome_detail), r.monochrome) {
+                modele.modifier(r.copy(monochrome = it))
             }
         }
         Text(stringResource(R.string.ordre_accueil), fontWeight = FontWeight.Bold)
@@ -140,29 +240,93 @@ fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: ()
     }
 }
 
-/** Des flèches plutôt qu'un glisser-déposer : précis, et utilisables avec TalkBack. */
+/**
+ * Une poignée par tuile : appui long puis glisser. TalkBack, qui ne glisse pas, propose « Monter » et « Descendre ».
+ */
 @Composable
 private fun BlocTuiles(ordre: List<Tuile>, changer: (List<String>) -> Unit) = Bloc {
-    ordre.forEachIndexed { i, tuile ->
-        val nom = stringResource(
-            when (tuile) {
-                Tuile.HEURES -> R.string.tuile_heures
-                Tuile.QUINZAINE -> R.string.tuile_quinzaine
-                Tuile.PLUIE -> R.string.tuile_pluie
-                Tuile.EAU -> R.string.eau
-                Tuile.SOLEIL -> R.string.tuile_soleil
-                Tuile.EPHEMERIDE -> R.string.ephemeride
-                Tuile.ISS -> R.string.iss_titre
-                Tuile.SAINTS -> R.string.saints_titre
-            },
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(nom, Modifier.weight(1f))
-            IconButton({ changer(deplacer(ordre, tuile, -1)) }, enabled = i > 0) {
-                Icon(painterResource(R.drawable.ic_monter), stringResource(R.string.tuile_monter, nom))
-            }
-            IconButton({ changer(deplacer(ordre, tuile, 1)) }, enabled = i < ordre.lastIndex) {
-                Icon(painterResource(R.drawable.ic_descendre), stringResource(R.string.tuile_descendre, nom))
+    // Copie réordonnée pendant le geste, enregistrée au lâcher.
+    var liste by remember(ordre) { mutableStateOf(ordre) }
+    var saisie by remember { mutableStateOf<Tuile?>(null) }
+    var decalage by remember { mutableFloatStateOf(0f) }
+    val hauteurs = remember { mutableMapOf<Tuile, Int>() }
+    val vibration = LocalHapticFeedback.current
+
+    fun glisser(tuile: Tuile, pas: Float) {
+        decalage += pas
+        while (true) {
+            val i = liste.indexOf(tuile)
+            val sens = if (decalage > 0) 1 else -1
+            val voisine = liste.getOrNull(i + sens) ?: return
+            val hauteur = hauteurs[voisine] ?: return
+            // La voisine cède sa place dès que la moitié de sa hauteur est franchie.
+            if (abs(decalage) <= hauteur / 2f) return
+            liste = liste.toMutableList().apply { add(i + sens, removeAt(i)) }
+            decalage -= sens * hauteur
+        }
+    }
+
+    fun lacher() {
+        saisie = null
+        decalage = 0f
+        if (liste != ordre) changer(liste.map { it.name })
+    }
+    liste.forEachIndexed { i, tuile ->
+        key(tuile) {
+            val nom = stringResource(
+                when (tuile) {
+                    Tuile.HEURES -> R.string.tuile_heures
+                    Tuile.QUINZAINE -> R.string.tuile_quinzaine
+                    Tuile.PLUIE -> R.string.tuile_pluie
+                    Tuile.EAU -> R.string.eau
+                    Tuile.SOLEIL -> R.string.tuile_soleil
+                    Tuile.EPHEMERIDE -> R.string.ephemeride
+                    Tuile.ISS -> R.string.iss_titre
+                    Tuile.SAINTS -> R.string.saints_titre
+                },
+            )
+            val monter = stringResource(R.string.tuile_monter, nom)
+            val descendre = stringResource(R.string.tuile_descendre, nom)
+            val poignee = stringResource(R.string.tuile_deplacer, nom)
+            val tenue = saisie == tuile
+            Row(
+                Modifier.fillMaxWidth()
+                    .onSizeChanged { hauteurs[tuile] = it.height }
+                    .zIndex(if (tenue) 1f else 0f)
+                    .graphicsLayer { translationY = if (tenue) decalage else 0f }
+                    .background(
+                        if (tenue) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+                        MaterialTheme.shapes.small,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(nom, Modifier.weight(1f).padding(start = 4.dp))
+                Box(
+                    Modifier.size(48.dp)
+                        .semantics {
+                            contentDescription = poignee
+                            customActions = listOfNotNull(
+                                CustomAccessibilityAction(monter) { changer(placer(ordre, tuile, i - 1)); true }.takeIf { i > 0 },
+                                CustomAccessibilityAction(descendre) { changer(placer(ordre, tuile, i + 1)); true }
+                                    .takeIf { i < ordre.lastIndex },
+                            )
+                        }
+                        // Relancé à chaque nouvel ordre : le geste suivant ne doit pas partir de l'ancien.
+                        .pointerInput(tuile, ordre) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    saisie = tuile
+                                    vibration.performHapticFeedback(HapticFeedbackType.LongPress)
+                                },
+                                onDragEnd = { lacher() },
+                                onDragCancel = { lacher() },
+                            ) { changement, pas ->
+                                changement.consume()
+                                glisser(tuile, pas.y)
+                            }
+                        },
+                    Alignment.Center,
+                ) { Icon(painterResource(R.drawable.ic_deplacer), null) }
             }
         }
     }

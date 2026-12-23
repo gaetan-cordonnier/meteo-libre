@@ -19,12 +19,12 @@ class TuilesTest {
     }
 
     @Test
-    fun `monter et descendre échangent deux voisines, sans sortir de la liste`() {
+    fun `une tuile déposée plus loin décale les autres, sans sortir de la liste`() {
         val origine = ordreTuiles(emptyList())
 
-        assertEquals(listOf("QUINZAINE", "HEURES"), deplacer(origine, Tuile.QUINZAINE, -1).take(2))
-        assertEquals(listOf("QUINZAINE", "HEURES"), deplacer(origine, Tuile.HEURES, 1).take(2))
-        assertEquals(origine.map { it.name }, deplacer(origine, origine.first(), -1))
-        assertEquals(origine.map { it.name }, deplacer(origine, origine.last(), 1))
+        assertEquals(listOf("QUINZAINE", "PLUIE", "HEURES", "EAU"), placer(origine, Tuile.HEURES, 2).take(4))
+        assertEquals(listOf("SOLEIL", "HEURES", "QUINZAINE"), placer(origine, Tuile.SOLEIL, 0).take(3))
+        assertEquals(origine.map { it.name }, placer(origine, origine.first(), -1))
+        assertEquals("HEURES", placer(origine, Tuile.HEURES, 99).last())
     }
 }

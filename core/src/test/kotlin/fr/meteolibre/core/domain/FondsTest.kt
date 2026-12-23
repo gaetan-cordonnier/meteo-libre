@@ -12,7 +12,9 @@ class FondsTest {
 
     @Test fun nuitEtInconnu() {
         assertEquals("nuit", fondMeteo(1, false))
-        assertEquals("pluie", fondMeteo(63, false))
+        assertEquals("nuit_pluie", fondMeteo(63, false))
+        assertEquals("nuit_pluie", fondMeteo(80, false))
+        assertEquals("nuit_couverte", fondMeteo(3, false))
         assertNull(fondMeteo(null, true))
     }
 }

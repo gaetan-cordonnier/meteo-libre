@@ -10,7 +10,7 @@ Application météo pour Android, en français, sans publicité, sans traceur, s
 - Les restrictions d'eau, le soleil, la lune et les prénoms fêtés du jour.
 - Des cartes : radar, satellite et prévisions.
 - La mer et les marées, la montagne et le risque d'avalanche, la météo des forêts.
-- La position de la station spatiale internationale.
+- La position de la station spatiale internationale, son prochain passage à moins de 500 km et le prochain visible à l'œil nu.
 
 La position actuelle est utilisée à l'ouverture. Vous pouvez aussi chercher une ville et l'ajouter aux favoris.
 
@@ -62,8 +62,9 @@ La clé reste sur votre téléphone et n'est envoyée qu'à Météo-France. Ne l
 Tout se trouve dans le menu ☰, puis **Paramètres** :
 
 - **Notifications** : vigilance orange et rouge, résumé quotidien. La vérification est périodique, une alerte peut arriver avec du retard. Sur certains téléphones (Xiaomi par exemple), autorisez aussi le démarrage automatique de l'application.
-- **Affichage** : unités, thème clair, sombre ou du système, photo selon la météo dans la première carte, station spatiale, fête du jour.
-- **Ordre des tuiles de l'accueil** : les flèches montent ou descendent une tuile. La première carte reste en tête.
+- **Affichage** : unités, thème clair, sombre ou du système, couleur claire et couleur sombre au choix, photo selon la météo dans la première carte, station spatiale, fête du jour.
+- **Accessibilité** (désactivée par défaut) : taille du texte (grande, très grande), contraste renforcé, noir et blanc. La taille s'ajoute à celle réglée dans Android.
+- **Ordre des tuiles de l'accueil** : gardez le doigt sur la poignée d'une tuile, puis faites-la glisser. La première carte reste en tête.
 
 ## Vie privée
 

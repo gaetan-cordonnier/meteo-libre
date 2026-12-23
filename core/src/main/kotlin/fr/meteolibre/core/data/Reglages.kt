@@ -29,10 +29,31 @@ enum class UniteVent(val symbole: String, private val parKmh: Double) {
 enum class Theme { SYSTEME, CLAIR, SOMBRE }
 
 @Serializable
+enum class TeinteClaire { BLEU, VERT, ROSE, GRIS, MAUVE }
+
+@Serializable
+enum class TeinteSombre { BLEU, VERT, MARRON, GRIS, VIOLET }
+
+/** Agrandissement ajouté à la taille de police d'Android. */
+@Serializable
+enum class TailleTexte(private val facteur: Float) {
+    NORMALE(1f), GRANDE(1.3f), TRES_GRANDE(1.6f);
+
+    fun echelle(systeme: Float): Float = maxOf(systeme, minOf(systeme * facteur, 2f))
+}
+
+@Serializable
 data class Reglages(
     val temperature: UniteTemperature = UniteTemperature.CELSIUS,
     val vent: UniteVent = UniteVent.KMH,
     val theme: Theme = Theme.SYSTEME,
+    val couleurClaire: TeinteClaire = TeinteClaire.BLEU,
+    val couleurSombre: TeinteSombre = TeinteSombre.BLEU,
+    val tailleTexte: TailleTexte = TailleTexte.NORMALE,
+    /** Toute l'application en noir et blanc. */
+    val monochrome: Boolean = false,
+    /** Couleurs tranchées et première carte sans photo. */
+    val contraste: Boolean = false,
     val alerteVigilance: Boolean = false,
     val resumeQuotidien: Boolean = false,
     /** Minutes depuis minuit. */

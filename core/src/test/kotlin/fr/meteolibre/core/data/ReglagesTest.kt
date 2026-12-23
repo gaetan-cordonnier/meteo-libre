@@ -1,5 +1,6 @@
 package fr.meteolibre.core.data
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -35,6 +36,33 @@ class ReglagesTest {
         assertEquals(Reglages(), stockage.lire())
         stockage.ecrire(Reglages(UniteTemperature.FAHRENHEIT, UniteVent.NOEUDS, Theme.SOMBRE))
         assertEquals(Theme.SOMBRE, stockage.lire().theme)
+    }
+
+    @Test fun couleursBleuesParDefautEtConservees() {
+        val fichier = File(dossier.root, "couleurs.json")
+        // Un fichier d'avant le choix des couleurs passe au bleu.
+        fichier.writeText("""{"theme":"SOMBRE"}""")
+        val stockage = StockageReglages(fichier)
+        assertEquals(TeinteClaire.BLEU, stockage.lire().couleurClaire)
+        assertEquals(TeinteSombre.BLEU, stockage.lire().couleurSombre)
+        stockage.ecrire(Reglages(couleurClaire = TeinteClaire.ROSE, couleurSombre = TeinteSombre.MARRON))
+        assertEquals(TeinteClaire.ROSE, stockage.lire().couleurClaire)
+        assertEquals(TeinteSombre.MARRON, stockage.lire().couleurSombre)
+    }
+
+    @Test fun accessibiliteDesactiveeParDefaut() {
+        val r = Reglages()
+        assertEquals(TailleTexte.NORMALE, r.tailleTexte)
+        assertFalse(r.monochrome)
+        assertFalse(r.contraste)
+    }
+
+    @Test fun tailleDuTexteAjouteeACelleDuTelephone() {
+        assertEquals(1.15f, TailleTexte.NORMALE.echelle(1.15f), 0.001f)
+        assertEquals(1.3f, TailleTexte.GRANDE.echelle(1f), 0.001f)
+        // Plafonnée à 2, sans jamais réduire le choix fait dans Android.
+        assertEquals(2f, TailleTexte.TRES_GRANDE.echelle(1.5f), 0.001f)
+        assertEquals(2.2f, TailleTexte.TRES_GRANDE.echelle(2.2f), 0.001f)
     }
 
     @Test fun conversions() {

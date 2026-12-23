@@ -1,14 +1,25 @@
 package fr.meteolibre.app.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -94,10 +105,7 @@ fun Navigation(
             ModalDrawerSheet {
                 Box(Modifier.fillMaxHeight()) {
                 // Poignée décorative : elle indique que le menu se referme en glissant vers la gauche.
-                Box(
-                    Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(8.dp, 240.dp)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), RoundedCornerShape(4.dp)),
-                )
+                PoigneeCreusee(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(14.dp, 240.dp))
                 Column(Modifier.fillMaxHeight().padding(12.dp)) {
                     val fermerPuis: (() -> Unit) -> Unit = { action ->
                         // Fermé avant de changer de page, sinon il est restauré ouvert au retour.
@@ -145,17 +153,45 @@ fun Navigation(
                 )
             },
             bottomBar = {
-                NavigationBar {
-                    Onglet.entries.forEach {
-                        NavigationBarItem(
-                            selected = it == onglet,
-                            onClick = { changer(it) },
-                            icon = { Icon(painterResource(it.icone), contentDescription = null) },
-                            label = { Text(stringResource(it.nom)) },
-                        )
+                // Quatre onglets côte à côte : au-delà de 1,3 les libellés se coupent en deux.
+                val densite = LocalDensity.current
+                val limitee = if (densite.fontScale <= 1.3f) densite else Density(densite.density, 1.3f)
+                CompositionLocalProvider(LocalDensity provides limitee) {
+                    NavigationBar {
+                        Onglet.entries.forEach {
+                            NavigationBarItem(
+                                selected = it == onglet,
+                                onClick = { changer(it) },
+                                icon = { Icon(painterResource(it.icone), contentDescription = null) },
+                                label = { Text(stringResource(it.nom)) },
+                            )
+                        }
                     }
                 }
             },
         ) { marges -> contenu(Modifier.padding(marges)) }
+    }
+}
+
+/** Rainure en creux (neumorphisme) : ombre intérieure en haut à gauche, reflet en bas à droite. */
+@Composable
+private fun PoigneeCreusee(modifier: Modifier) {
+    val menu = MaterialTheme.colorScheme.surfaceContainerLow
+    val sombre = menu.luminance() < 0.5f
+    val fond = lerp(menu, Color.Black, if (sombre) 0.22f else 0.08f)
+    val ombre = Color.Black.copy(alpha = if (sombre) 0.2f else 0.07f)
+    val reflet = Color.White.copy(alpha = if (sombre) 0.07f else 0.45f)
+    Canvas(modifier) {
+        val arrondi = CornerRadius(size.width / 2)
+        val rainure = Path().apply { addRoundRect(RoundRect(size.toRect(), arrondi)) }
+        drawPath(rainure, fond)
+        clipPath(rainure) {
+            // Des traits superposés et décalés donnent un bord flou, y compris avant Android 12.
+            for (i in 1..4) {
+                val d = i.dp.toPx() * 0.8f
+                drawRoundRect(ombre, Offset(d / 2, d / 2), size, arrondi, style = Stroke(d))
+                drawRoundRect(reflet, Offset(-d / 2, -d / 2), size, arrondi, style = Stroke(d))
+            }
+        }
     }
 }

@@ -1,5 +1,8 @@
 package fr.meteolibre.app.ui.themes
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.width
+import fr.meteolibre.app.ui.Attente
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
@@ -136,7 +139,7 @@ fun EauEcran(source: SourceEau, lieu: Lieu, modifier: Modifier = Modifier) = Pag
     var essai by remember { mutableIntStateOf(0) }
     Text(lieu.nom, style = MaterialTheme.typography.titleMedium)
     when (val r = charge(lieu, essai) { source.zones(lieu.latitude, lieu.longitude) }) {
-        null -> Text(stringResource(R.string.chargement))
+        null -> Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
         is Resultat.Echec -> {
             Text(stringResource(R.string.eau_indisponible))
             TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
@@ -154,10 +157,10 @@ fun EauEcran(source: SourceEau, lieu: Lieu, modifier: Modifier = Modifier) = Pag
 fun ForetsEcran(source: SourceForets, saisirCle: () -> Unit, modifier: Modifier = Modifier) = Page(modifier) {
     var essai by remember { mutableIntStateOf(0) }
     val etat = charge(Unit, essai) { source.etat() }
-    Text(
+    if (etat == null) Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
+    else Text(
         stringResource(
             when (etat) {
-                null -> R.string.chargement
                 EtatForets.HORS_SAISON -> R.string.forets_hors_saison
                 EtatForets.PUBLIEE -> R.string.forets_publiee
                 EtatForets.CLE -> R.string.forets_cle
@@ -204,31 +207,44 @@ fun CarteEau(depot: DepotEau, lieu: Lieu, ouvrir: () -> Unit, modifier: Modifier
 /** Les quatre niveaux, seul l'actuel étant coloré. */
 @Composable
 private fun Jauge(niveau: Gravite) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(
-            Triple(Gravite.VIGILANCE, R.string.eau_niveau_vigilance, Couleur.JAUNE),
-            Triple(Gravite.ALERTE, R.string.eau_niveau_alerte, Couleur.ORANGE),
-            Triple(Gravite.ALERTE_RENFORCEE, R.string.eau_niveau_renforcee, Couleur.ROUGE),
-            Triple(Gravite.CRISE, R.string.eau_niveau_crise, Couleur.ROUGE),
-        ).forEach { (gravite, nom, couleur) ->
-            val actuel = gravite == niveau
-            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                Box(
-                    Modifier.fillMaxWidth().height(10.dp).background(
-                        if (actuel) couleur.teinte() else MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(5.dp),
-                    ),
-                )
-                Text(
-                    stringResource(nom),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (actuel) FontWeight.Bold else FontWeight.Normal,
-                    color = if (actuel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    val niveaux = listOf(
+        Triple(Gravite.VIGILANCE, R.string.eau_niveau_vigilance, Couleur.JAUNE),
+        Triple(Gravite.ALERTE, R.string.eau_niveau_alerte, Couleur.ORANGE),
+        Triple(Gravite.ALERTE_RENFORCEE, R.string.eau_niveau_renforcee, Couleur.ROUGE),
+        Triple(Gravite.CRISE, R.string.eau_niveau_crise, Couleur.ROUGE),
+    )
+    val repos = MaterialTheme.colorScheme.outlineVariant
+    // En grande police, quatre libellés côte à côte se coupent : un niveau par ligne.
+    if (LocalDensity.current.fontScale > 1.15f) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            niveaux.forEach { (gravite, nom, couleur) ->
+                val actuel = gravite == niveau
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.width(56.dp).height(10.dp).background(if (actuel) couleur.teinte() else repos, RoundedCornerShape(5.dp)))
+                    Libelle(nom, actuel)
+                }
+            }
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            niveaux.forEach { (gravite, nom, couleur) ->
+                val actuel = gravite == niveau
+                Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                    Box(Modifier.fillMaxWidth().height(10.dp).background(if (actuel) couleur.teinte() else repos, RoundedCornerShape(5.dp)))
+                    Libelle(nom, actuel)
+                }
             }
         }
     }
 }
+
+@Composable
+private fun Libelle(@StringRes nom: Int, actuel: Boolean) = Text(
+    stringResource(nom),
+    style = MaterialTheme.typography.labelMedium,
+    fontWeight = if (actuel) FontWeight.Bold else FontWeight.Normal,
+    color = if (actuel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 /** [charge] réserve null au chargement : l'absence de restriction est enveloppée. */
 private class Niveau(val gravite: Gravite?)

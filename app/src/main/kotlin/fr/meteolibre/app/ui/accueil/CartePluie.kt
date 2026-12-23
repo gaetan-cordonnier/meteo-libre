@@ -1,5 +1,7 @@
 package fr.meteolibre.app.ui.accueil
 
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.ceil
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -87,10 +89,12 @@ private fun Graphique(pluie: PluieProchaine, resume: String, fuseau: ZoneId) {
     val heures = pluie.debuts.mapIndexed { i, debut ->
         mesure.measure(if (i == 0) stringResource(R.string.maintenant) else heure(debut, fuseau), style)
     }
-    Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = resume }) {
+    // La hauteur suit la taille du texte, sinon les repères se tassent les uns sur les autres.
+    val hauteur = 80.dp + 60.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Canvas(Modifier.fillMaxWidth().height(hauteur).semantics { contentDescription = resume }) {
         val gauche = reperes.maxOf { it.size.width } + 12.dp.toPx()
         val bas = size.height - heures.first().size.height - 8.dp.toPx()
-        val haut = 8.dp.toPx()
+        val haut = maxOf(8.dp.toPx(), reperes.last().size.height / 2f)
         val demi = heures.maxOf { it.size.width } / 2f
         val debutX = maxOf(gauche, demi)
         val pasX = (size.width - debutX - demi) / (pluie.millimetres.size - 1)
@@ -123,8 +127,10 @@ private fun Graphique(pluie: PluieProchaine, resume: String, fuseau: ZoneId) {
             drawCircle(carte, 4.dp.toPx(), Offset(x(i), y(niveau)))
             drawCircle(bleu, 4.dp.toPx(), Offset(x(i), y(niveau)), style = Stroke(2.dp.toPx()))
         }
+        // En grande police, une heure sur deux ou trois pour qu'elles ne se chevauchent pas.
+        val saut = ceil((demi * 2 + 6.dp.toPx()) / pasX).toInt().coerceAtLeast(1)
         heures.forEachIndexed { i, texte ->
-            drawText(texte, topLeft = Offset(x(i) - texte.size.width / 2, size.height - texte.size.height))
+            if (i % saut == 0) drawText(texte, topLeft = Offset(x(i) - texte.size.width / 2, size.height - texte.size.height))
         }
     }
 }

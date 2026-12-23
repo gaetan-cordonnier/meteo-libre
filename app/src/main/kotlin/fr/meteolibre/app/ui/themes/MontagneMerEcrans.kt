@@ -1,5 +1,6 @@
 package fr.meteolibre.app.ui.themes
 
+import fr.meteolibre.app.ui.Attente
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -76,7 +77,7 @@ fun MontagneEcran(source: SourceMontagne, lieu: Lieu?, saisirCle: () -> Unit, mo
         var essai by remember { mutableIntStateOf(0) }
         var choisi by rememberSaveable { mutableStateOf<Int?>(null) }
         when (val r = charge(Unit, essai) { source.massifs() }) {
-            null -> Text(stringResource(R.string.chargement))
+            null -> Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
             is Resultat.Echec -> Panne(r.erreur, saisirCle) { essai++ }
             is Resultat.Succes -> {
                 val massifs: List<Massif> = r.valeur
@@ -101,7 +102,7 @@ fun MontagneEcran(source: SourceMontagne, lieu: Lieu?, saisirCle: () -> Unit, mo
                 } else {
                     Text(massif.nom, style = MaterialTheme.typography.titleLarge)
                     when (val b = charge(massif.code, essai) { source.bulletin(massif.code) }) {
-                        null -> Text(stringResource(R.string.chargement))
+                        null -> Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
                         is ReponseBulletin.Publie -> Bulletin(b.bulletin)
                         ReponseBulletin.Absent -> Text(stringResource(R.string.bulletin_absent))
                         is ReponseBulletin.Echec -> Panne(b.erreur, saisirCle) { essai++ }
@@ -131,7 +132,7 @@ fun MarineEcran(source: SourceMer, marees: SourceMarees, lieu: Lieu, modifier: M
     var essai by remember { mutableIntStateOf(0) }
     Text(lieu.nom, style = MaterialTheme.typography.titleMedium)
     when (val r = charge(lieu, essai) { source.mer(lieu.latitude, lieu.longitude) }) {
-        null -> Text(stringResource(R.string.chargement))
+        null -> Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
         is Resultat.Echec -> {
             Text(stringResource(R.string.mer_indisponible))
             TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
@@ -164,7 +165,7 @@ private fun BlocMarees(source: SourceMarees, lieu: Lieu) {
     var essai by remember { mutableIntStateOf(0) }
     Text(stringResource(R.string.marees), style = MaterialTheme.typography.titleLarge)
     when (val r = charge(lieu, essai) { source.marees(lieu) }) {
-        null -> Text(stringResource(R.string.chargement))
+        null -> Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())
         is Resultat.Echec -> {
             Text(stringResource(R.string.marees_indisponibles))
             TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }

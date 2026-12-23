@@ -1,5 +1,8 @@
 package fr.meteolibre.app.ui.cartes
 
+import fr.meteolibre.app.ui.Attente
+import fr.meteolibre.app.ui.theme.LocalMonochrome
+import org.maplibre.android.maps.MapLibreMapOptions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import android.content.Context
@@ -7,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,7 +100,8 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
         }
     }
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = marge), Arrangement.spacedBy(8.dp)) {
+        // Passe à la ligne en grande police au lieu de couper le dernier libellé.
+        FlowRow(Modifier.padding(horizontal = marge), Arrangement.spacedBy(8.dp)) {
             Vue.entries.forEach { FilterChip(it == vue, { vue = it }, { Text(stringResource(it.nom)) }) }
         }
         var image by remember(donnees) {
@@ -113,7 +118,7 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
         Carte(vue, donnees, image, lieu, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(horizontal = marge, vertical = 4.dp)) {
             when (val d = donnees) {
-                Donnees.EnCours -> Text(stringResource(R.string.chargement_carte))
+                Donnees.EnCours -> Attente(stringResource(R.string.chargement_carte), Modifier.fillMaxWidth())
                 Donnees.Echec -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.carte_indisponible), Modifier.weight(1f))
                     TextButton({ essai++ }) { Text(stringResource(R.string.reessayer)) }
@@ -155,9 +160,11 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
 private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier: Modifier) {
     val contexte = LocalContext.current
     val cycle = LocalLifecycleOwner.current.lifecycle
+    val monochrome = LocalMonochrome.current
     val vueCarte = remember {
         MapLibre.getInstance(contexte)
-        MapView(contexte).apply { onCreate(null) }
+        // En noir et blanc, la carte doit être une texture : une surface à part échapperait au filtre.
+        MapView(contexte, MapLibreMapOptions.createFromAttributes(contexte).textureMode(monochrome)).apply { onCreate(null) }
     }
     var carte by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }

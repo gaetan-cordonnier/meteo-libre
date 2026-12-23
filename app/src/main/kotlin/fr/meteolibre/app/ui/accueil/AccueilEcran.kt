@@ -1,5 +1,6 @@
 package fr.meteolibre.app.ui.accueil
 
+import fr.meteolibre.app.ui.Attente
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.FlowRow
 import androidx.annotation.StringRes
@@ -76,8 +77,7 @@ fun AccueilEcran(
 ) {
     when (etat) {
         EtatAccueil.EnCours -> Box(modifier.fillMaxSize(), Alignment.Center) {
-            val description = stringResource(R.string.chargement)
-            CircularProgressIndicator(Modifier.semantics { contentDescription = description })
+            Attente(stringResource(R.string.chargement_meteo))
         }
         is EtatAccueil.Erreur -> Column(
             modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally,
@@ -140,7 +140,8 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     val heure = etat.maintenant
     val jour = etat.aujourdhui
     val temps = temps(heure?.codeMeteo, heure?.estJour ?: true)
-    val photo = photoFond(fondMeteo(heure?.codeMeteo, heure?.estJour ?: true).takeIf { photos })
+    val fond = fondMeteo(heure?.codeMeteo, heure?.estJour ?: true)
+    val photo = photoFond(fond.takeIf { photos })
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -151,7 +152,7 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     ) { Box {
         if (photo != null) {
             Image(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.5f)))
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = voile(fond))))
         }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             jour?.let { Text(dateLongue(it.date)) }
@@ -171,6 +172,13 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     } }
 }
 
+/** Les photos de nuit, déjà sombres, sont moins assombries. */
+private fun voile(fond: String?) = when (fond) {
+    "nuit_couverte" -> 0.2f
+    "nuit_pluie" -> 0.3f
+    else -> 0.5f
+}
+
 @Composable
 private fun Mesure(@StringRes nom: Int, valeur: String) = Column(Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}) {
     Text(stringResource(nom), style = MaterialTheme.typography.bodySmall)
@@ -186,7 +194,7 @@ private fun BandeHoraire(etat: EtatAccueil.Contenu, fuseau: ZoneId) {
         LazyRow(Modifier.padding(vertical = 12.dp)) {
             itemsIndexed(etat.prochaines) { i, h ->
                 Column(
-                    Modifier.widthIn(min = 64.dp).semantics(mergeDescendants = true) {},
+                    Modifier.widthIn(min = 64.dp).padding(horizontal = 6.dp).semantics(mergeDescendants = true) {},
                     Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
                 ) {
                     Text(if (i == 0) stringResource(R.string.maintenant) else "${h.instant.atZone(fuseau).hour} h")

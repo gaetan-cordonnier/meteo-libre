@@ -5,4 +5,7 @@ neige.jpg : domaine public (CC0), https://stocksnap.io/photo/snow-winter-8AIPH8F
 brouillard.jpg : domaine public (CC0), https://stocksnap.io/photo/mist-fog-MCQM9OZTXN
 soleil.jpg : domaine public (CC0), https://www.rawpixel.com/image/5938087/sun-and-some-clouds
 couvert.jpg : domaine public (CC0), https://stocksnap.io/photo/cloudy-sky-SN4EE3LVAM
+nuit_pluie.jpg : Valentin Müller, Unsplash (licence Unsplash), https://unsplash.com/fr/photos/gouttes-de-rosee-sur-le-panneau-de-verre-bWtd1ZyEy6w, recadrée et réduite.
+nuit_couverte.jpg : Pexels (licence Pexels), https://www.pexels.com/fr-fr/photo/nuageux-pleine-lune-ciel-de-nuit-contre-plongee-9313838/, réduite.
 Silhouette de la station spatiale : NASA, domaine public, https://commons.wikimedia.org/wiki/File:International_Space_Station.svg
+Contours des continents (carte de la station) : Natural Earth, domaine public, https://www.naturalearthdata.com

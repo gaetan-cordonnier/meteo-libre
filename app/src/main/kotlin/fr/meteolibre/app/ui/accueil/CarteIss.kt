@@ -1,5 +1,16 @@
 package fr.meteolibre.app.ui.accueil
 
+import androidx.compose.foundation.layout.FlowRow
+import fr.meteolibre.app.ui.heure
+import fr.meteolibre.core.domain.Survol
+import fr.meteolibre.core.domain.prochainPassage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import fr.meteolibre.app.ui.Attente
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Alignment
@@ -9,7 +20,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,6 +38,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,16 +62,18 @@ import fr.meteolibre.core.domain.Resultat
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
-/** Continents très simplifiés (latitude, longitude), juste pour se repérer. */
-private val CONTINENTS = listOf(
-    "70,-165 72,-95 60,-65 47,-53 30,-81 18,-97 9,-80 23,-110 40,-124 58,-138 55,-165",
-    "12,-72 5,-52 -6,-35 -23,-42 -40,-62 -55,-68 -45,-74 -18,-70 -4,-81 8,-78",
-    "36,-6 37,10 31,32 12,44 12,51 -4,40 -26,33 -34,19 -17,12 4,9 5,-8 15,-17 28,-13",
-    "36,-9 44,-1 49,-5 58,6 70,20 68,44 73,70 77,105 70,140 66,180 60,163 52,157 43,132 35,129 30,122 21,108 " +
-        "9,105 1,103 16,95 22,90 8,77 25,62 30,49 13,45 30,33 37,27 40,14 44,9 37,-2",
-    "-12,131 -11,142 -25,153 -38,146 -35,117 -22,114",
-    "60,-45 70,-52 82,-35 80,-18 70,-22",
-).map { continent -> continent.split(' ').map { it.substringBefore(',').toFloat() to it.substringAfter(',').toFloat() } }
+/** Contours des terres : un anneau par ligne, en « longitude,latitude ». Natural Earth 1:110 000 000. */
+@Composable
+private fun terres(): List<List<Pair<Float, Float>>> {
+    val ressources = LocalContext.current.resources
+    return remember {
+        ressources.openRawResource(R.raw.terres).bufferedReader().useLines { lignes ->
+            lignes.map { anneau ->
+                anneau.split(' ').map { it.substringBefore(',').toFloat() to it.substringAfter(',').toFloat() }
+            }.toList()
+        }
+    }
+}
 
 private val ORANGE = Color(0xFFF28C28)
 
@@ -83,28 +97,65 @@ fun CarteIss(source: SourceIss, lieu: Lieu) {
             }
         }
     }
+    var survols by remember(lieu) { mutableStateOf<Survols?>(null) }
+    var sansSurvols by remember(lieu) { mutableStateOf(false) }
+    LaunchedEffect(source, lieu, cycle) {
+        cycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                when (val r = source.elements()) {
+                    is Resultat.Succes -> {
+                        survols = withContext(Dispatchers.Default) {
+                            val maintenant = Instant.now()
+                            Survols(
+                                prochainPassage(r.valeur, lieu.latitude, lieu.longitude, maintenant),
+                                prochainPassage(r.valeur, lieu.latitude, lieu.longitude, maintenant, visible = true),
+                            )
+                        }
+                        sansSurvols = false
+                    }
+                    is Resultat.Echec -> sansSurvols = true
+                }
+                delay(60_000)
+            }
+        }
+    }
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Box { Column(Modifier.padding(14.dp), Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.iss_titre), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.iss_titre),
+                // Laisse le coin à la silhouette quand elle est affichée.
+                Modifier.padding(end = if (passage != null && !echec) 108.dp else 0.dp),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+            )
             val p = passage
             // Une position vieille de plusieurs minutes serait fausse de milliers de kilomètres.
             if (p == null || echec) {
-                Text(stringResource(if (echec) R.string.iss_indisponible else R.string.chargement))
+                // La place de la carte est réservée pour que la page ne saute pas à l'arrivée de la position.
+                if (echec) Text(stringResource(R.string.iss_indisponible))
+                else Attente(stringResource(R.string.iss_chargement), Modifier.fillMaxWidth().heightIn(min = 260.dp))
             } else {
                 Planisphere(p, lieu)
                 Text(stringResource(R.string.iss_distance, entier(distanceAuSol(lieu.latitude, lieu.longitude, p.actuel))))
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                // En grande police, les mesures passent à la ligne au lieu d'être coupées.
+                FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                     Valeur(R.string.iss_altitude, stringResource(R.string.iss_km, entier(p.actuel.altitude)))
                     Valeur(R.string.iss_vitesse, vitesse(p.actuel.velocity))
                     Valeur(R.string.iss_cote, stringResource(if (p.actuel.auSoleil) R.string.iss_jour else R.string.iss_ombre))
                 }
+                val s = survols
+                if (s != null) {
+                    Valeur(R.string.iss_prochain, quand(s.proche, lieu))
+                    Valeur(R.string.iss_visible, quand(s.visible, lieu))
+                } else if (!sansSurvols) {
+                    Attente(stringResource(R.string.iss_calcul), Modifier.fillMaxWidth())
+                }
             }
         }
             // Décorative, par-dessus le coin de la carte : le titre dit déjà de quoi il s'agit.
-            Image(
+            if (passage != null && !echec) Image(
                 painterResource(R.drawable.iss_silhouette), null,
                 Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp).width(112.dp),
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)),
@@ -113,8 +164,23 @@ fun CarteIss(source: SourceIss, lieu: Lieu) {
     }
 }
 
+private data class Survols(val proche: Survol?, val visible: Survol?)
+
+/** « Demain à 6 h 12, à 180 km », à l'heure du lieu. */
 @Composable
-private fun Valeur(nom: Int, valeur: String) = Column(Modifier.semantics(mergeDescendants = true) {}) {
+private fun quand(survol: Survol?, lieu: Lieu): String {
+    if (survol == null) return stringResource(R.string.iss_aucun)
+    val jours = ChronoUnit.DAYS.between(LocalDate.now(lieu.fuseau), survol.instant.atZone(lieu.fuseau).toLocalDate()).toInt()
+    val jour = when (jours) {
+        0 -> stringResource(R.string.iss_aujourdhui)
+        1 -> stringResource(R.string.iss_demain)
+        else -> stringResource(R.string.iss_dans_jours, jours)
+    }
+    return stringResource(R.string.iss_passage, jour, heure(survol.instant, lieu.fuseau), entier(survol.distance))
+}
+
+@Composable
+private fun Valeur(nom: Int, valeur: String) = Column(Modifier.padding(end = 12.dp).semantics(mergeDescendants = true) {}) {
     Text(stringResource(nom), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(valeur, fontWeight = FontWeight.Bold)
 }
@@ -125,6 +191,7 @@ private fun Planisphere(passage: PassageIss, lieu: Lieu) {
     val mer = if (sombre) Color(0xFF1F3348) else Color(0xFFD6E6F2)
     val terre = if (sombre) Color(0xFF5B7A63) else Color(0xFFA9C4A0)
     val description = stringResource(R.string.iss_carte)
+    val contours = terres()
     Canvas(
         Modifier.fillMaxWidth().aspectRatio(2f).clip(MaterialTheme.shapes.small)
             .semantics { contentDescription = description },
@@ -134,15 +201,16 @@ private fun Planisphere(passage: PassageIss, lieu: Lieu) {
             ((90 - latitude) / 180 * size.height).toFloat(),
         )
         drawRect(mer)
-        CONTINENTS.forEach { continent ->
-            val chemin = Path()
-            continent.forEachIndexed { i, (latitude, longitude) ->
+        // En pair-impair, les mers intérieures (la Caspienne) restent des trous.
+        val chemin = Path().apply { fillType = PathFillType.EvenOdd }
+        contours.forEach { anneau ->
+            anneau.forEachIndexed { i, (longitude, latitude) ->
                 val o = point(latitude.toDouble(), longitude.toDouble())
                 if (i == 0) chemin.moveTo(o.x, o.y) else chemin.lineTo(o.x, o.y)
             }
             chemin.close()
-            drawPath(chemin, terre)
         }
+        drawPath(chemin, terre)
         passage.trace.zipWithNext { a, b ->
             val debut = point(a.latitude, a.longitude)
             val fin = point(b.latitude, b.longitude)

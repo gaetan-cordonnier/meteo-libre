@@ -1,5 +1,15 @@
 package fr.meteolibre.app
 
+import fr.meteolibre.app.ui.Attente
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import fr.meteolibre.core.data.TailleTexte
+import fr.meteolibre.app.ui.theme.LocalMonochrome
 import android.Manifest
 import android.os.Bundle
 import androidx.compose.ui.unit.dp
@@ -117,7 +127,18 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !sombre
                 }
             }
-            MeteoLibreTheme(sombre) {
+            // Une couche sur toute la fenêtre : textes, icônes, photos et cartes passent en noir et blanc.
+            val monochrome = etatReglages.reglages.monochrome
+            LaunchedEffect(monochrome) {
+                val gris = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) }
+                window.decorView.setLayerType(if (monochrome) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, gris)
+            }
+            val densite = LocalDensity.current
+            val taille = etatReglages.reglages.tailleTexte
+            // Au réglage normal, la densité d'Android est gardée telle quelle.
+            val agrandie = if (taille == TailleTexte.NORMALE) densite else Density(densite.density, taille.echelle(densite.fontScale))
+            CompositionLocalProvider(LocalDensity provides agrandie, LocalMonochrome provides monochrome) {
+            MeteoLibreTheme(sombre, etatReglages.reglages.couleurClaire, etatReglages.reglages.couleurSombre, etatReglages.reglages.contraste) {
                 var page by rememberSaveable { mutableStateOf<Page?>(null) }
                 // L'onglet et la permission déjà demandée survivent au passage par les paramètres.
                 val memoire = rememberSaveableStateHolder()
@@ -149,7 +170,7 @@ class MainActivity : ComponentActivity() {
                     { page = it },
                     etatReglages.expirationCle,
                     conteneur.niveauEau,
-                    etatReglages.reglages.photos,
+                    etatReglages.reglages.photos && !etatReglages.reglages.contraste,
                     etatReglages.reglages.saints,
                     ordreTuiles(etatReglages.reglages.tuiles),
                     conteneur.iss.takeIf { etatReglages.reglages.iss },
@@ -160,6 +181,7 @@ class MainActivity : ComponentActivity() {
                     val actuelle = previsions.heures.firstOrNull { it.instant > limite } ?: return@tempsFavori null
                     TempsFavori(actuelle, chargement.erreur?.let { heure(previsions.releve, previsions.lieu.fuseau) })
                 } }
+            }
             }
         }
     }
@@ -260,8 +282,7 @@ private fun Application(
                 )
                 initial is LieuInitial.Aucun -> SansLieu(initial.raison, ::maPosition, { onglet = Onglet.VILLES }, modifier)
                 else -> Column(modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                    CircularProgressIndicator()
-                    Text(stringResource(R.string.recherche_position))
+                    Attente(stringResource(R.string.recherche_position))
                 }
             }
             Onglet.CARTES -> CartesEcran(cartes, lieu, modifier)

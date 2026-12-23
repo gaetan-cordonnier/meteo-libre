@@ -7,11 +7,9 @@ enum class Tuile { HEURES, QUINZAINE, PLUIE, EAU, SOLEIL, EPHEMERIDE, ISS, SAINT
 fun ordreTuiles(noms: List<String>): List<Tuile> =
     (noms.mapNotNull { nom -> Tuile.entries.firstOrNull { it.name == nom } } + Tuile.entries).distinct()
 
-/** Échange [tuile] avec sa voisine, avant (-1) ou après (1), et rend les noms à enregistrer. */
-fun deplacer(ordre: List<Tuile>, tuile: Tuile, pas: Int): List<String> {
+/** Met [tuile] au rang [rang], les autres se décalant, et rend les noms à enregistrer. */
+fun placer(ordre: List<Tuile>, tuile: Tuile, rang: Int): List<String> {
     val noms = ordre.map { it.name }.toMutableList()
-    val i = ordre.indexOf(tuile)
-    val j = i + pas
-    if (i >= 0 && j in noms.indices) noms[i] = noms[j].also { noms[j] = noms[i] }
+    if (noms.remove(tuile.name)) noms.add(rang.coerceIn(0, noms.size), tuile.name)
     return noms
 }

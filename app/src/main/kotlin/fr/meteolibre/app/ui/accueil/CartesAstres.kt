@@ -4,6 +4,7 @@
  */
 package fr.meteolibre.app.ui.accueil
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +87,7 @@ private fun Instant.heureDecimale(fuseau: ZoneId) = atZone(fuseau).let { it.hour
 
 @Composable
 private fun Instantane(@StringRes nom: Int, instant: Instant?, fuseau: ZoneId, grand: Boolean = false) =
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(nom), style = MaterialTheme.typography.bodySmall)
         Text(
             instant?.let { heure(it, fuseau) } ?: ABSENT,
@@ -161,7 +162,7 @@ fun CarteSoleil(lieu: Lieu, maintenant: Instant) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
             Instantane(R.string.aube, h.aube, fuseau)
             Instantane(R.string.midi_solaire, h.midi, fuseau)
             Instantane(R.string.crepuscule, h.crepuscule, fuseau)

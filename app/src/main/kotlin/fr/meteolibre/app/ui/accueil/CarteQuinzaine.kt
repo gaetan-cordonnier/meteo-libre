@@ -94,7 +94,7 @@ private fun Jour(detail: DetailJour, aujourdhui: LocalDate, choisi: Boolean, cho
                 MaterialTheme.shapes.medium,
             )
             .clickable(onClick = choisir)
-            .widthIn(min = 64.dp)
+            .widthIn(min = 64.dp).padding(horizontal = 4.dp)
             .padding(vertical = 6.dp, horizontal = 2.dp)
             .clearAndSetSemantics { contentDescription = phrase },
         Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,

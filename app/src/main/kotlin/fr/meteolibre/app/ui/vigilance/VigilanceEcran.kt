@@ -1,5 +1,6 @@
 package fr.meteolibre.app.ui.vigilance
 
+import fr.meteolibre.app.ui.Attente
 import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -184,7 +185,7 @@ fun VigilanceEcran(
         when (etat) {
             EtatVigilance.Indisponible ->
                 Text(stringResource(R.string.vigilance_hors_metropole), textAlign = TextAlign.Center)
-            EtatVigilance.EnCours -> Text(stringResource(R.string.chargement_vigilance))
+            EtatVigilance.EnCours -> Attente(stringResource(R.string.chargement_vigilance), Modifier.fillMaxWidth())
             EtatVigilance.SansCle -> {
                 Text(stringResource(R.string.vigilance_sans_cle), textAlign = TextAlign.Center)
                 TextButton(saisirCle) { Text(stringResource(R.string.saisir_cle)) }
