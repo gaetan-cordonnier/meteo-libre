@@ -12,11 +12,15 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Looper
+import android.os.SystemClock
 import fr.meteolibre.core.data.Geocodage
 import fr.meteolibre.core.domain.Coordonnees
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.Resultat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -32,7 +36,7 @@ class Localisation(private val contexte: Context, private val geocodage: Geocoda
         contexte.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     suspend fun lieuActuel(): Lieu? {
-        val position = withTimeoutOrNull(DELAI) { position() } ?: return null
+        val position = position() ?: return null
         val coordonnees = Coordonnees(position.latitude, position.longitude)
         val commune = geocodage.communeA(coordonnees)
         if (commune is Resultat.Succes) commune.valeur?.let { return it }
@@ -44,12 +48,25 @@ class Localisation(private val contexte: Context, private val geocodage: Geocoda
         if (!autorisee()) return null
         val service = contexte.getSystemService(LocationManager::class.java)
         val actifs = service.getProviders(true)
-        val preferes = listOfNotNull(
+        // Une position de moins de dix minutes suffit pour la météo.
+        val recente = actifs.mapNotNull { service.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }
+        if (recente != null && SystemClock.elapsedRealtimeNanos() - recente.elapsedRealtimeNanos < AGE_MAXIMAL_NS) return recente
+        val fournisseurs = listOfNotNull(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) LocationManager.FUSED_PROVIDER else null,
             LocationManager.NETWORK_PROVIDER,
-        )
-        val fournisseur = preferes.firstOrNull { it in actifs } ?: return null
-        return suspendCancellableCoroutine { suite ->
+        ).filter { it in actifs }
+        // Selon les téléphones, l'un ou l'autre reste muet : le premier qui répond gagne.
+        val trouvee = withTimeoutOrNull(DELAI) {
+            channelFlow {
+                fournisseurs.forEach { launch { demander(service, it)?.let { position -> send(position) } } }
+            }.firstOrNull()
+        }
+        return trouvee ?: recente
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun demander(service: LocationManager, fournisseur: String): Location? =
+        suspendCancellableCoroutine { suite ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val annulation = CancellationSignal()
                 suite.invokeOnCancellation { annulation.cancel() }
@@ -68,7 +85,6 @@ class Localisation(private val contexte: Context, private val geocodage: Geocoda
                 service.requestSingleUpdate(fournisseur, ecouteur, Looper.getMainLooper())
             }
         }
-    }
 
     /** Hors de France, ou si geo.api.gouv.fr ne répond pas : le géocodeur du téléphone. */
     private suspend fun lieuAndroid(c: Coordonnees): Lieu? = withContext(Dispatchers.IO) {
@@ -85,6 +101,7 @@ class Localisation(private val contexte: Context, private val geocodage: Geocoda
     }
 
     private companion object {
-        const val DELAI = 10_000L
+        const val DELAI = 20_000L
+        const val AGE_MAXIMAL_NS = 10 * 60 * 1_000_000_000L
     }
 }
