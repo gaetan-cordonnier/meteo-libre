@@ -18,6 +18,12 @@ import androidx.compose.ui.layout.ContentScale
 import fr.meteolibre.app.ui.theme.photoFond
 import fr.meteolibre.core.domain.fondMeteo
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -180,43 +186,63 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
             Image(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = voile(fond))))
         }
+        // En grande police, rien ne tient côte à côte : les éléments passent l'un sous l'autre.
+        val grandePolice = LocalDensity.current.fontScale > 1.3f
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            jour?.let { Text(dateLongue(it.date)) }
+            // La date et, en face, l'indice UV dans la même taille.
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(degres(heure?.temperature), fontSize = 76.sp, fontWeight = FontWeight.Bold)
-                IconeMeteo(temps, Modifier.size(120.dp))
+                Text(jour?.let { dateLongue(it.date) }.orEmpty(), Modifier.weight(1f))
+                Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_uv), null, Modifier.size(18.dp))
+                    Text("${stringResource(R.string.uv)} ${entier(heure?.uv)}")
+                }
+            }
+            // Les extrêmes du jour collés à la température, sur la même ligne de base.
+            val minimum = degres(jour?.temperatureMin)
+            val maximum = degres(jour?.temperatureMax)
+            val extremesLus = stringResource(R.string.min_max_lu, minimum, maximum)
+            val extremes: @Composable (Modifier) -> Unit = { place ->
+                Text(
+                    "$minimum / $maximum", place.semantics { contentDescription = extremesLus },
+                    fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (grandePolice) {
+                    Column(Modifier.weight(1f)) {
+                        Text(degres(heure?.temperature), fontSize = 76.sp, fontWeight = FontWeight.Bold)
+                        extremes(Modifier)
+                    }
+                } else {
+                    Row(Modifier.weight(1f)) {
+                        Text(degres(heure?.temperature), Modifier.alignByBaseline(), fontSize = 76.sp, fontWeight = FontWeight.Bold)
+                        extremes(Modifier.alignByBaseline().offset(x = (-4).dp))
+                    }
+                }
+                IconeMeteo(temps, Modifier.size(84.dp))
             }
             Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
-            // À gauche les extrêmes du jour en grand et l'indice UV ; à droite le vent et les rafales.
-            val extremes: @Composable (Modifier) -> Unit = { place ->
-                Column(place, Arrangement.spacedBy(16.dp)) {
-                    Mesure(R.drawable.ic_temperature, R.string.min_max, Modifier) {
-                        Text("${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}", fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                    }
-                    // L'indice tient sur une ligne : picto, nom et valeur côte à côte.
-                    Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_uv), null, Modifier.size(18.dp))
-                        Text(stringResource(R.string.uv), style = MaterialTheme.typography.bodyMedium)
-                        Valeur(entier(heure?.uv))
-                    }
-                }
+            // Le vent et les rafales dans deux encadrés : assombris sur une photo, éclaircis sur un aplat.
+            val forme = RoundedCornerShape(12.dp)
+            val encadre = Modifier
+                .background(if (photo != null) Color.Black.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.08f), forme)
+                .then(if (jetons.contraste) Modifier.border(1.dp, Color.White, forme) else Modifier)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+            val vent: @Composable (Modifier) -> Unit = { place ->
+                Mesure(R.drawable.ic_vent, R.string.vent, place.then(encadre)) { Vent(heure?.vent, heure?.directionVent) }
             }
-            val vents: @Composable (Modifier) -> Unit = { place ->
-                Column(place, Arrangement.spacedBy(16.dp)) {
-                    Mesure(R.drawable.ic_vent, R.string.vent, Modifier) { Vent(heure?.vent, heure?.directionVent) }
-                    Mesure(R.drawable.ic_rafales, R.string.rafales, Modifier) { Rafales(heure?.rafales, vitesse(heure?.rafales)) }
-                }
+            val rafales: @Composable (Modifier) -> Unit = { place ->
+                Mesure(R.drawable.ic_rafales, R.string.rafales, place.then(encadre)) { Rafales(heure?.rafales, vitesse(heure?.rafales)) }
             }
-            // En grande police, côte à côte les mots se coupent : les deux blocs passent l'un sous l'autre.
-            if (LocalDensity.current.fontScale > 1.3f) {
-                Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(16.dp)) {
-                    extremes(Modifier)
-                    vents(Modifier)
+            if (grandePolice) {
+                Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
+                    vent(Modifier.fillMaxWidth())
+                    rafales(Modifier.fillMaxWidth())
                 }
             } else {
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                    extremes(Modifier.weight(1.6f))
-                    vents(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                    vent(Modifier.weight(1f).fillMaxHeight())
+                    rafales(Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }

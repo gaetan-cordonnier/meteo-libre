@@ -17,7 +17,7 @@
     <string name="vent">Vent</string>
     <string name="rafales">Rafales</string>
     <string name="uv">UV</string>
-    <string name="min_max">Min / max</string>
+    <string name="min_max_lu">Minimum %1$s, maximum %2$s</string>
     <string name="maintenant">Maint.</string>
     <string name="sources">Prévisions Open-Meteo, modèles Météo-France, ECMWF, ICON, GFS et UKMO (CC BY 4.0) · actualisé à %1$s</string>
     <string name="a_propos">Sources : Open-Meteo (CC BY 4.0) et Météo-France. Application sans publicité ni traceur.</string>
