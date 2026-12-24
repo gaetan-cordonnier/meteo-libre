@@ -7,13 +7,13 @@ import org.junit.Test
 class VentTest {
     @Test fun seuilsDesRafales() {
         assertNull(niveauRafales(null))
-        assertNull(niveauRafales(49.4))
+        assertNull(niveauRafales(29.4))
         // Le seuil s'applique au nombre affiché, donc arrondi.
-        assertEquals(Couleur.JAUNE, niveauRafales(49.5))
-        assertEquals(Couleur.JAUNE, niveauRafales(79.4))
-        assertEquals(Couleur.ORANGE, niveauRafales(80.0))
-        assertEquals(Couleur.ORANGE, niveauRafales(99.4))
-        assertEquals(Couleur.ROUGE, niveauRafales(100.0))
+        assertEquals(Couleur.JAUNE, niveauRafales(29.5))
+        assertEquals(Couleur.JAUNE, niveauRafales(49.4))
+        assertEquals(Couleur.ORANGE, niveauRafales(49.5))
+        assertEquals(Couleur.ORANGE, niveauRafales(79.4))
+        assertEquals(Couleur.ROUGE, niveauRafales(79.5))
     }
 
     @Test fun huitDirections() {

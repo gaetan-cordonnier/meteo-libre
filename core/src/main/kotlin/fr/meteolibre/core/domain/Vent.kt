@@ -9,9 +9,9 @@ import kotlin.math.roundToInt
 fun niveauRafales(kmh: Double?): Couleur? {
     val vitesse = kmh?.roundToInt() ?: return null
     return when {
-        vitesse >= 100 -> Couleur.ROUGE
-        vitesse >= 80 -> Couleur.ORANGE
-        vitesse >= 50 -> Couleur.JAUNE
+        vitesse >= 80 -> Couleur.ROUGE
+        vitesse >= 50 -> Couleur.ORANGE
+        vitesse >= 30 -> Couleur.JAUNE
         else -> null
     }
 }

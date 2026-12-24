@@ -286,8 +286,8 @@
         <item>Vent venant de l\'ouest</item>
         <item>Vent venant du nord-ouest</item>
     </string-array>
+    <string name="rafales_moderees">Rafales modérées</string>
     <string name="rafales_fortes">Rafales fortes</string>
-    <string name="rafales_tres_fortes">Rafales très fortes</string>
     <string name="rafales_violentes">Rafales violentes</string>
     <string name="rafales_legende">Rafales maximales en %1$s, sous chaque jour.</string>
     <string name="vigilance_departement">Département %1$s</string>

@@ -38,8 +38,8 @@ fun Rafales(kmh: Double?, texte: String, style: TextStyle = MaterialTheme.typogr
     val niveauLu = stringResource(
         when (niveau) {
             Couleur.ROUGE -> R.string.rafales_violentes
-            Couleur.ORANGE -> R.string.rafales_tres_fortes
-            else -> R.string.rafales_fortes
+            Couleur.ORANGE -> R.string.rafales_fortes
+            else -> R.string.rafales_moderees
         },
     )
     Row(
