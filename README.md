@@ -10,6 +10,14 @@ Application météo pour Android, en français, sans publicité, sans traceur, s
 
 Ni git ni compte GitHub : ouvrez ce lien sur le téléphone, puis suivez [les étapes d'installation](#installer-sur-son-téléphone).
 
+## Aperçu
+
+<p>
+  <img src="docs/captures/accueil.png" width="260" alt="Accueil : temps actuel à Paris, heures à venir et 15 jours">
+  <img src="docs/captures/soleil-eau.png" width="260" alt="Pluie dans l'heure, restrictions d'eau et course du soleil">
+  <img src="docs/captures/cartes.png" width="260" alt="Carte des prévisions en France">
+</p>
+
 ## Ce qu'elle affiche
 
 - Le temps qu'il fait, les heures à venir et 15 jours de prévisions.
