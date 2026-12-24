@@ -45,11 +45,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.meteolibre.app.R
+import fr.meteolibre.app.ui.ouvreurDeLien
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
@@ -109,8 +109,8 @@ internal fun Carte(contenu: @Composable ColumnScope.() -> Unit) = Card(
 
 @Composable
 internal fun Lien(@StringRes nom: Int, adresse: String) {
-    val liens = LocalUriHandler.current
-    TextButton({ liens.openUri(adresse) }) { Text(stringResource(nom)) }
+    val ouvrirLien = ouvreurDeLien()
+    TextButton({ ouvrirLien(adresse) }) { Text(stringResource(nom)) }
 }
 
 @Composable

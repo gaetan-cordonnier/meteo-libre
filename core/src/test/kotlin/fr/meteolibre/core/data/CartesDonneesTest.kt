@@ -19,9 +19,22 @@ class CartesDonneesTest {
     @Test fun radarSansImage() =
         assertEquals(emptyList<ImageRadar>(), decoderRadar("""{"host":"h","radar":{"past":[],"nowcast":[]}}"""))
 
-    @Test fun urlWmsSelonLEmprise() {
-        assertTrue(urlSatellite("0,1,2,3").contains("&bbox=0,1,2,3&"))
-        assertTrue(urlSatellite().contains("bbox={bbox-epsg-3857}"))
+    @Test fun urlWmsSelonLEmpriseEtLHeure() {
+        // Sans heure, EUMETSAT rend des tuiles figées à des moments différents : l'image se coupe.
+        val instant = Instant.parse("2026-12-24T12:00:00Z")
+        assertTrue(urlSatellite(instant, "0,1,2,3").contains("&bbox=0,1,2,3&"))
+        assertTrue(urlSatellite(instant).contains("bbox={bbox-epsg-3857}"))
+        assertTrue(urlSatellite(instant).endsWith("&time=2026-12-24T12:00:00Z"))
+    }
+
+    @Test fun heureDeLaDerniereImageSatellite() = assertEquals(
+        Instant.parse("2026-12-24T12:30:00Z"),
+        decoderSatellite(javaClass.getResource("/cartes/satellite-capacites.xml")!!.readText()),
+    )
+
+    @Test(expected = IllegalArgumentException::class)
+    fun satelliteSansHeureRefuse() {
+        decoderSatellite("<WMS_Capabilities/>")
     }
 
     @Test fun requeteGroupeeDesVilles() {

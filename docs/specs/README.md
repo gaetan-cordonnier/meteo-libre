@@ -29,6 +29,7 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 23 | Finition et livraison | 01 à 22 | opus | fait (essai téléphone en attente) |
 
 ## Ajouts après la spec 23 (version 0.2.0)
+- Version 1.2.4 : choix « 1 h / 24 h » dans la carte pluie (courbe affinée), interrupteur « Utiliser ma position » sans nouvelle demande après un refus, retour vers « Aujourd'hui », image satellite à jour avec son heure, plus de plantage sur un lien sans navigateur.
 - Version 1.2.3 : première carte plus basse, avec l'indice UV face à la date, le min / max à côté de la température, le vent et les rafales dans deux encadrés côte à côte.
 - Version 1.2.2 : première carte avec min / max en grand et indice UV à gauche, vent et rafales à droite ; accueil plus aéré avec un filigrane météo ; barre du bas plus contrastée.
 - Version 1.2.1 : rafales en jaune dès 30 km/h, orange dès 50, rouge dès 80 (remplace les seuils de la 1.2.0).

@@ -15,8 +15,8 @@ android {
         applicationId = "fr.meteolibre.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.2.3"
+        versionCode = 15
+        versionName = "1.2.4"
     }
     buildFeatures { compose = true }
     if (signature.exists()) {

@@ -10,7 +10,9 @@ Dépend de : 07. Modèle conseillé : sonnet.
 ## Exigences
 - Localisation approximative demandée au premier lancement, `LocationManager`.
 - Nom : geo.api.gouv.fr en France, `Geocoder` ailleurs.
-- Refus ou échec : dernière position connue avec son heure, sinon la recherche.
+- Échec : dernière position connue avec son heure, sinon la recherche.
+- Réglage « Utiliser ma position » : coupé après un refus, et plus aucune demande sans un geste de la personne.
+- Localisation coupée : dernière ville consultée, sinon premier favori, sinon dernière position connue, sinon la recherche.
 - Une ville consultée ne remplace pas la position au lancement suivant.
 
 ## Tests

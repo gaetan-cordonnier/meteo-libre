@@ -25,10 +25,24 @@ internal fun decoderRadar(corps: String): List<ImageRadar> {
     return index.radar.past.map { ImageRadar(Instant.ofEpochSecond(it.time), "${index.host}${it.path}/256/{z}/{x}/{y}/2/1_1.png") }
 }
 
-/** Satellite EUMETSAT ; MapLibre remplace {bbox-epsg-3857} par l'emprise de chaque tuile. */
-fun urlSatellite(emprise: String = "{bbox-epsg-3857}"): String =
+/** Satellite EUMETSAT : une liste de quelques Ko qui donne l'heure de la dernière image. */
+private const val CAPACITES_SATELLITE =
+    "https://view.eumetsat.int/geoserver/mtg_fd/rgb_geocolour/wms?service=WMS&version=1.3.0&request=GetCapabilities"
+
+internal fun decoderSatellite(corps: String): Instant {
+    val heure = Regex("""<Dimension name="time" default="([^"]+)"""").find(corps)
+    return Instant.parse(requireNotNull(heure) { "heure de l'image absente" }.groupValues[1])
+}
+
+/**
+ * Tuiles de l'image prise à [instant] ; MapLibre remplace {bbox-epsg-3857} par l'emprise de chaque tuile.
+ * Sans heure, le serveur rend des tuiles gardées en cache à des moments différents, que le téléphone
+ * conserverait ensuite une semaine.
+ */
+fun urlSatellite(instant: Instant, emprise: String = "{bbox-epsg-3857}"): String =
     "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap" +
-        "&layers=mtg_fd:rgb_geocolour&styles=&crs=EPSG:3857&bbox=$emprise&width=256&height=256&format=image/jpeg"
+        "&layers=mtg_fd:rgb_geocolour&styles=&crs=EPSG:3857&bbox=$emprise&width=256&height=256&format=image/jpeg" +
+        "&time=$instant"
 
 /**
  * [rang] 0 : toujours affichée ; 1 : là où la carte a de la place ;
@@ -101,6 +115,9 @@ class SourceCartes(private val http: Http, private val maintenant: () -> Instant
 
     suspend fun radar(): Resultat<List<ImageRadar>> =
         http.lire("https://api.rainviewer.com/public/weather-maps.json", decoder = ::decoderRadar)
+
+    /** Heure de la dernière image satellite publiée. */
+    suspend fun satellite(): Resultat<Instant> = http.lire(CAPACITES_SATELLITE, decoder = ::decoderSatellite)
 
     suspend fun villes(villes: List<VilleCarte> = GRANDES_VILLES): Resultat<List<TempsVille>> {
         val instant = maintenant()

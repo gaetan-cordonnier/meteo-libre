@@ -12,7 +12,7 @@
 | Avalanche, bulletin (clé) | `.../DPBRA/v1/massif/BRA?id-massif=N&format=xml` |
 | Eau | `https://api.vigieau.gouv.fr/api/zones?lat=..&lon=..` (`niveauGravite`, `type` AEP/SUP/SOU, `[]` sans restriction) |
 | Radar | `https://api.rainviewer.com/public/weather-maps.json` (`nowcast` vide ; zoom 7 max) |
-| Satellite | WMS `https://view.eumetsat.int/geoserver/wms`, couche `mtg_fd:rgb_geocolour` |
+| Satellite | WMS `https://view.eumetsat.int/geoserver/wms`, couche `mtg_fd:rgb_geocolour`, toujours avec `time=` (heure lue dans les capacités de la couche) |
 | Marées | `https://coefmaree.fr/api/v1/{lieux.json,tides.php?lieu=..&jours=..&tz=..}` sans clé ; CC-BY ; rien au nord de la baie de Somme ; repli à plus de 30 km : `marine-api.open-meteo.com` `minutely_15=sea_level_height_msl`, approximatif |
 
 Quotas : Open-Meteo non commercial, 600/min, 10 000/jour. Vigilance 60/min.

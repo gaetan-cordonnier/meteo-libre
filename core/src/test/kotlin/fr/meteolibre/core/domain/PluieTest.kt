@@ -70,4 +70,43 @@ class PluieTest {
         assertFalse(pluieAffichable(lieu.copy(pays = "ES", departement = null)))
         assertFalse(pluieAffichable(lieu.copy(departement = "972")))
     }
+
+    private fun heures(vararg mm: Double?) =
+        mm.mapIndexed { i, v -> Heure(instant = debut.plusSeconds(3600L * i), pluie = v) }
+
+    @Test fun vingtQuatreHeuresAuxMemesHeuresQueLaBandeHoraire() {
+        val mm = Array<Double?>(30) { 0.0 }.also { it[0] = 9.0; it[1] = 0.2; it[3] = 1.5 }
+        val p = pluie24h(heures(*mm), maintenant)!!
+        assertEquals(24, p.tranches.size)
+        // Le cumul donné à 12 h est celui de l'heure qui s'achève ; celui de 11 h est passé.
+        assertEquals(debut.plusSeconds(3600), p.tranches.first().heure)
+        assertEquals(debut.plusSeconds(3 * 3600), p.averse!!.heure)
+        assertEquals(1.7, p.total, 0.001)
+    }
+
+    @Test fun vingtQuatreHeuresSeches() {
+        val p = pluie24h(heures(*Array<Double?>(30) { 0.05 }), maintenant)!!
+        assertNull(p.averse)
+        assertFalse(p.gouttes)
+    }
+
+    @Test fun quelquesGouttesNeSontPasUneAverse() {
+        // Sous 0,4 mm en une heure, la vue d'une heure affiche « sec ».
+        val p = pluie24h(heures(*Array<Double?>(30) { if (it == 4) 0.3 else 0.0 }), maintenant)!!
+        assertNull(p.averse)
+        assertTrue(p.gouttes)
+    }
+
+    @Test fun vingtQuatreHeuresIncompletes() {
+        assertNull(pluie24h(heures(*Array<Double?>(20) { 0.0 }), maintenant))
+        assertNull(pluie24h(heures(*Array<Double?>(30) { if (it == 5) null else 0.0 }), maintenant))
+    }
+
+    @Test fun niveauDUneHeure() {
+        assertEquals(0.0, niveauHoraire(0.0), 0.0)
+        assertTrue(niveauHoraire(0.1) > 0.0)
+        // Aux seuils d'une heure : faible sous 3 mm, modérée sous 8 mm, forte au-delà.
+        assertEquals(2.0, niveauHoraire(3.0), 0.001)
+        assertEquals(3.0, niveauHoraire(12.0), 0.001)
+    }
 }

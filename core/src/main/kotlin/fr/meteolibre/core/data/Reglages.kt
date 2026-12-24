@@ -59,6 +59,8 @@ data class Reglages(
     /** Minutes depuis minuit. */
     val heureResume: Int = 7 * 60 + 30,
     val alerteGeolocalisee: Boolean = false,
+    /** Utiliser la position du téléphone ; coupée après un refus, pour ne plus la demander. */
+    val localisation: Boolean = true,
     /** Photographies en fond d'écran, à la place des fonds unis. */
     val photos: Boolean = false,
     val iss: Boolean = true,

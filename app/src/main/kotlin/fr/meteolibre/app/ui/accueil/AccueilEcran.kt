@@ -143,7 +143,7 @@ private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier:
                         when (tuile) {
                             Tuile.HEURES -> BandeHoraire(etat, fuseau)
                             Tuile.QUINZAINE -> CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
-                            Tuile.PLUIE -> etat.pluie?.let { CartePluie(it, fuseau) }
+                            Tuile.PLUIE -> if (etat.pluie != null || etat.pluie24 != null) CartePluie(etat.pluie, etat.pluie24, fuseau)
                             Tuile.EAU -> eau()
                             Tuile.SOLEIL -> CarteSoleil(etat.previsions.lieu, etat.instant)
                             Tuile.EPHEMERIDE -> CarteEphemeride(etat.previsions.lieu, etat.instant)

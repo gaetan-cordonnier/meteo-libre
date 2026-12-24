@@ -28,13 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import fr.meteolibre.app.R
+import fr.meteolibre.app.ui.ouvreurDeLien
 import fr.meteolibre.app.notifications.texteAlerteCle
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.heure
@@ -188,7 +188,7 @@ fun VigilanceEcran(
     actualiser: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val liens = LocalUriHandler.current
+    val ouvrirLien = ouvreurDeLien()
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(marge),
         Arrangement.spacedBy(espacement), Alignment.CenterHorizontally,
@@ -228,10 +228,10 @@ fun VigilanceEcran(
             }
         }
         if (modules.servicesFrancais) {
-            TextButton({ liens.openUri("https://vigilance.meteofrance.fr") }) { Text(stringResource(R.string.ouvrir_vigilance)) }
+            TextButton({ ouvrirLien("https://vigilance.meteofrance.fr") }) { Text(stringResource(R.string.ouvrir_vigilance)) }
         }
         if (modules.meteoalarm) {
-            TextButton({ liens.openUri("https://www.meteoalarm.org") }) { Text(stringResource(R.string.ouvrir_meteoalarm)) }
+            TextButton({ ouvrirLien("https://www.meteoalarm.org") }) { Text(stringResource(R.string.ouvrir_meteoalarm)) }
         }
     }
 }

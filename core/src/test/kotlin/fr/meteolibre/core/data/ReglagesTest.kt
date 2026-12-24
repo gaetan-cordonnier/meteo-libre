@@ -3,6 +3,7 @@ package fr.meteolibre.core.data
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,6 +49,16 @@ class ReglagesTest {
         stockage.ecrire(Reglages(couleurClaire = TeinteClaire.ROSE, couleurSombre = TeinteSombre.MARRON))
         assertEquals(TeinteClaire.ROSE, stockage.lire().couleurClaire)
         assertEquals(TeinteSombre.MARRON, stockage.lire().couleurSombre)
+    }
+
+    @Test fun localisationActiveParDefautEtConservee() {
+        val fichier = File(dossier.root, "position.json")
+        // Un fichier d'avant ce réglage garde la localisation active.
+        fichier.writeText("""{"theme":"SOMBRE"}""")
+        val stockage = StockageReglages(fichier)
+        assertTrue(stockage.lire().localisation)
+        stockage.ecrire(Reglages(localisation = false))
+        assertFalse(stockage.lire().localisation)
     }
 
     @Test fun accessibiliteDesactiveeParDefaut() {

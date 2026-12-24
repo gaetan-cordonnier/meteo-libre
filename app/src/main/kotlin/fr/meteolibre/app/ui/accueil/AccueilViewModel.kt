@@ -10,6 +10,8 @@ import fr.meteolibre.core.domain.Jour
 import fr.meteolibre.core.domain.Lieu
 import fr.meteolibre.core.domain.PluieProchaine
 import fr.meteolibre.core.domain.Previsions
+import fr.meteolibre.core.domain.Pluie24h
+import fr.meteolibre.core.domain.pluie24h
 import fr.meteolibre.core.domain.pluieAffichable
 import fr.meteolibre.core.domain.pluieDansLHeure
 import kotlinx.coroutines.Job
@@ -34,6 +36,8 @@ sealed interface EtatAccueil {
         val pluie: PluieProchaine? = null,
         /** Heure du calcul, pour placer le soleil et la lune. */
         val instant: Instant = previsions.releve,
+        /** Heure par heure : disponible partout, contrairement au quart d'heure. */
+        val pluie24: Pluie24h? = null,
     ) : EtatAccueil
 
     data class Erreur(val erreur: ErreurSource) : EtatAccueil
@@ -76,6 +80,7 @@ class AccueilViewModel(
             p, aVenir.firstOrNull(), p.jours.firstOrNull { it.date == jour }, aVenir.take(24), chargement.erreur,
             if (pluieAffichable(p.lieu)) pluieDansLHeure(p.pluie, instant) else null,
             instant,
+            pluie24 = pluie24h(p.heures, instant),
         )
     }
 }

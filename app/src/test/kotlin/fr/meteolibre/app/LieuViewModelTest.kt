@@ -73,6 +73,25 @@ class LieuViewModelTest {
         assertEquals(Selection.DePosition(LieuInitial.Aucun(RaisonSansPosition.REFUSEE)), m.selection.value)
     }
 
+    @Test fun sansPositionOnOuvreSurLaDerniereVilleConsultee() = test {
+        val m = modele()
+        m.premierPlan(); advanceUntilIdle()
+        m.choisir(madrid)
+        // Localisation coupée : la position connue (Lille) ne revient pas.
+        permise = false
+        val relance = modele()
+        relance.premierPlan(); advanceUntilIdle()
+        assertEquals(Selection.Choisie(madrid), relance.selection.value)
+    }
+
+    @Test fun sansPositionNiHistoriqueOnOuvreSurUnFavori() = test {
+        permise = false
+        val m = modele()
+        m.basculerFavori(madrid)
+        m.premierPlan(); advanceUntilIdle()
+        assertEquals(Selection.Choisie(madrid), m.selection.value)
+    }
+
     @Test fun positionPerdueLaDerniereEstReprise() = test {
         val m = modele()
         m.premierPlan(); advanceUntilIdle()

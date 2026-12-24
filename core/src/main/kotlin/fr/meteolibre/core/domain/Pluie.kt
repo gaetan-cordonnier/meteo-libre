@@ -58,6 +58,31 @@ fun pluieDansLHeure(pluie: PluieHeure, maintenant: Instant): PluieProchaine? {
     return PluieProchaine(pas.map { it.debut }, mm, resume)
 }
 
+/** Pluie tombée dans l'heure qui s'achève à [heure]. */
+data class TrancheHoraire(val heure: Instant, val millimetres: Double)
+
+data class Pluie24h(val tranches: List<TrancheHoraire>) {
+    val total: Double get() = tranches.sumOf { it.millimetres }
+
+    /** Première heure aussi pluvieuse que ce que la vue d'une heure appelle de la pluie, sur quatre quarts d'heure. */
+    val averse: TrancheHoraire? get() = tranches.firstOrNull { it.millimetres >= 4 * SEUIL_PLUIE }
+
+    /** Au moins une trace de pluie. */
+    val gouttes: Boolean get() = tranches.any { it.millimetres >= SEUIL_PLUIE }
+}
+
+private const val NOMBRE_D_HEURES = 24
+
+/** Les 24 prochaines heures rondes, datées comme la bande horaire ; null s'il en manque une. */
+fun pluie24h(heures: List<Heure>, maintenant: Instant): Pluie24h? {
+    val aVenir = heures.filter { it.instant > maintenant }.take(NOMBRE_D_HEURES)
+    if (aVenir.size < NOMBRE_D_HEURES || aVenir.first().instant > maintenant + Duration.ofHours(1)) return null
+    return Pluie24h(aVenir.map { TrancheHoraire(it.instant, it.pluie ?: return null) })
+}
+
+/** Niveau sur le graphique d'un cumul horaire : les mêmes intensités que par quart d'heure. */
+fun niveauHoraire(mm: Double): Double = niveau(mm / 4)
+
 /** Hors de ces zones, Open-Meteo interpole les quarts d'heure à partir de valeurs horaires. */
 fun pluieAffichable(lieu: Lieu): Boolean =
     (lieu.pays == "FR" && lieu.departement?.startsWith("97") != true) ||

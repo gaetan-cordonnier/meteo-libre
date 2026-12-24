@@ -1,5 +1,6 @@
 package fr.meteolibre.app
 
+import fr.meteolibre.app.ui.demandeDePosition
 import fr.meteolibre.app.ui.Attente
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -140,20 +141,29 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalDensity provides agrandie, LocalMonochrome provides monochrome) {
             MeteoLibreTheme(sombre, etatReglages.reglages.couleurClaire, etatReglages.reglages.couleurSombre, etatReglages.reglages.contraste) {
                 var page by rememberSaveable { mutableStateOf<Page?>(null) }
+                // « Sources et licences » ramène d'où l'on vient : le menu ou les paramètres.
+                var depuisParametres by rememberSaveable { mutableStateOf(false) }
                 // L'onglet et la permission déjà demandée survivent au passage par les paramètres.
                 val memoire = rememberSaveableStateHolder()
-                val lieux = viewModel { LieuViewModel(conteneur.villes(), geocodage, localisation::autorisee, localisation::lieuActuel) }
+                val lieux = viewModel {
+                    val autorisee = { conteneur.reglages.lire().localisation && localisation.autorisee() }
+                    LieuViewModel(conteneur.villes(), geocodage, autorisee, localisation::lieuActuel)
+                }
                 // Ici pour rester actifs aussi quand les paramètres sont affichés.
                 LifecycleEventEffect(Lifecycle.Event.ON_START) { lieux.premierPlan() }
                 // Une rotation de l'écran n'est pas un retour au premier plan.
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!isChangingConfigurations) lieux.arrierePlan() }
                 if (page != null) {
-                    BackHandler { page = if (page == Page.SOURCES) Page.PARAMETRES else null }
+                    val retour = { page = if (page == Page.SOURCES && depuisParametres) Page.PARAMETRES else null }
+                    BackHandler(onBack = retour)
                     val selection by lieux.selection.collectAsStateWithLifecycle()
-                    Sous(page!!, { page = it }) { modifier ->
+                    Sous(page!!, retour) { modifier ->
                         val lieu = selection.lieuAffiche()
                         when (page!!) {
-                            Page.PARAMETRES -> ReglagesEcran(etatReglages, reglages, { page = Page.SOURCES }, modifier)
+                            Page.PARAMETRES -> ReglagesEcran(
+                                etatReglages, reglages, { depuisParametres = true; page = Page.SOURCES },
+                                lieux::suivrePosition, modifier,
+                            )
                             Page.SOURCES -> SourcesEcran(modifier)
                             Page.FORETS -> ForetsEcran(conteneur.forets, { page = Page.PARAMETRES }, modifier)
                             Page.EAU -> if (lieu != null) EauEcran(conteneur.eau, lieu, modifier)
@@ -167,7 +177,9 @@ class MainActivity : ComponentActivity() {
                     localisation,
                     conteneur.cartes,
                     viewModel { VigilanceViewModel(conteneur.vigilances::charger) },
-                    { page = it },
+                    { depuisParametres = false; page = it },
+                    etatReglages.reglages.localisation,
+                    { reglages.modifier(etatReglages.reglages.copy(localisation = it)) },
                     etatReglages.expirationCle,
                     conteneur.niveauEau,
                     etatReglages.reglages.photos && !etatReglages.reglages.contraste,
@@ -195,6 +207,8 @@ private fun Application(
     cartes: SourceCartes,
     vigilance: VigilanceViewModel,
     ouvrir: (Page) -> Unit,
+    localisationActive: Boolean,
+    garderLocalisation: (Boolean) -> Unit,
     expirationCle: Instant?,
     niveauEau: DepotEau,
     photos: Boolean,
@@ -208,14 +222,21 @@ private fun Application(
     val etat by accueil.etat.collectAsStateWithLifecycle()
     val selection by lieux.selection.collectAsStateWithLifecycle()
     val villes by lieux.etat.collectAsStateWithLifecycle()
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { lieux.suivrePosition() }
+    val premiere = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { accordee ->
+        // Refusée : on la coupe, et elle ne sera plus demandée sans un geste.
+        if (!accordee) garderLocalisation(false)
+        lieux.suivrePosition()
+    }
+    val demander = demandeDePosition { voulue -> garderLocalisation(voulue); lieux.suivrePosition() }
 
     LaunchedEffect(Unit) {
-        if (!demandee && !localisation.autorisee()) {
+        if (!demandee && localisationActive && !localisation.autorisee()) {
             demandee = true
-            permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            premiere.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
     }
+    // Depuis un autre onglet, le retour ramène à l'accueil au lieu de quitter.
+    BackHandler(onglet != Onglet.AUJOURDHUI) { onglet = Onglet.AUJOURDHUI }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { accueil.actualiser() }
 
     val lieu = selection.lieuAffiche()
@@ -226,8 +247,8 @@ private fun Application(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vigilance.afficher(lieu) }
 
     fun maPosition() {
-        if (localisation.autorisee()) lieux.suivrePosition()
-        else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (localisationActive && localisation.autorisee()) lieux.suivrePosition()
+        else demander()
         onglet = Onglet.AUJOURDHUI
     }
 
@@ -314,7 +335,7 @@ private enum class Page(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sous(page: Page, aller: (Page?) -> Unit, contenu: @Composable (Modifier) -> Unit) {
+private fun Sous(page: Page, retour: () -> Unit, contenu: @Composable (Modifier) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -324,7 +345,7 @@ private fun Sous(page: Page, aller: (Page?) -> Unit, contenu: @Composable (Modif
                     page.illustration?.let { Image(painterResource(it), null, Modifier.padding(end = 12.dp).size(64.dp, 37.dp)) }
                 },
                 navigationIcon = {
-                    IconButton({ aller(if (page == Page.SOURCES) Page.PARAMETRES else null) }) {
+                    IconButton(retour) {
                         Icon(painterResource(R.drawable.ic_retour), stringResource(R.string.retour))
                     }
                 },
@@ -341,7 +362,9 @@ private fun SansLieu(raison: RaisonSansPosition, reessayer: () -> Unit, chercher
                 if (raison == RaisonSansPosition.REFUSEE) R.string.position_refusee else R.string.position_indisponible,
             ),
         )
-        TextButton(reessayer) { Text(stringResource(R.string.reessayer)) }
+        TextButton(reessayer) {
+            Text(stringResource(if (raison == RaisonSansPosition.REFUSEE) R.string.activer_localisation else R.string.reessayer))
+        }
         TextButton(chercher) { Text(stringResource(R.string.chercher_ville)) }
     }
 }

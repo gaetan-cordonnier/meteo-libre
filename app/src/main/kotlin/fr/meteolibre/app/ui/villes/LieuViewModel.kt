@@ -75,6 +75,13 @@ class LieuViewModel(
 
     fun suivrePosition() {
         suivi?.cancel()
+        // Localisation coupée ou refusée : on ouvre sur la ville consultée en dernier, sinon un favori.
+        if (!autorisee()) {
+            (villes.historique.firstOrNull() ?: villes.favoris.firstOrNull())?.let {
+                _selection.value = Selection.Choisie(it)
+                return
+            }
+        }
         suivi = viewModelScope.launch {
             // La dernière position connue s'affiche sans attendre la nouvelle.
             villes.dernierePosition?.let { _selection.value = Selection.DePosition(LieuInitial.Actuel(it.lieu)) }

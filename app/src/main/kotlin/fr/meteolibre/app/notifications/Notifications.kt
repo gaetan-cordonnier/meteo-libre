@@ -104,8 +104,8 @@ class TacheVigilance(contexte: Context, parametres: WorkerParameters) : Coroutin
         if (!reglages.alerteVigilance) return Result.success()
         val villes = conteneur.villes()
         // La position en arrière-plan n'est lue que si l'alerte géolocalisée est activée.
-        val actuelle = if (reglages.alerteGeolocalisee) conteneur.localisation.lieuActuel() else null
-        val position = actuelle ?: villes.dernierePosition?.lieu
+        val actuelle = if (reglages.alerteGeolocalisee && reglages.localisation) conteneur.localisation.lieuActuel() else null
+        val position = actuelle ?: villes.dernierePosition?.lieu?.takeIf { reglages.localisation }
 
         val expiration = conteneur.coffre.lire()?.let(::expirationCle)
         var refusee = false
@@ -167,7 +167,8 @@ class TacheResume(contexte: Context, parametres: WorkerParameters) : CoroutineWo
         val reglages = conteneur.reglages.lire()
         if (!reglages.resumeQuotidien) return Result.success()
         val villes = conteneur.villes()
-        val lieu = villes.dernierePosition?.lieu ?: villes.favoris.firstOrNull() ?: return Result.success()
+        val lieu = villes.dernierePosition?.lieu?.takeIf { reglages.localisation }
+            ?: villes.favoris.firstOrNull() ?: return Result.success()
         val chargement = conteneur.previsions.charger(lieu, forcer = true)
         val previsions = chargement.previsions ?: return Result.success()
         if (chargement.erreur != null) return Result.success()

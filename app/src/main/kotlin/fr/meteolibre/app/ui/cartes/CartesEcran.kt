@@ -71,6 +71,7 @@ import org.maplibre.android.style.sources.TileSet
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
+import java.time.Instant
 import java.time.ZoneId
 
 private const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
@@ -88,7 +89,7 @@ private sealed interface Donnees {
     data object Echec : Donnees
     data class Radar(val images: List<ImageRadar>) : Donnees
     data class Villes(val villes: List<TempsVille>) : Donnees
-    data object Satellite : Donnees
+    data class Satellite(val instant: Instant) : Donnees
 }
 
 @Composable
@@ -101,7 +102,7 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
         donnees = when (vue) {
             Vue.RADAR -> (source.radar() as? Resultat.Succes)?.valeur?.let { Donnees.Radar(it) } ?: Donnees.Echec
             Vue.PREVISIONS -> (source.villes() as? Resultat.Succes)?.valeur?.let { Donnees.Villes(it) } ?: Donnees.Echec
-            Vue.SATELLITE -> Donnees.Satellite
+            Vue.SATELLITE -> (source.satellite() as? Resultat.Succes)?.valeur?.let { Donnees.Satellite(it) } ?: Donnees.Echec
         }
     }
     Column(modifier.fillMaxSize()) {
@@ -158,6 +159,10 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
                         )
                     }
                 }
+                is Donnees.Satellite -> Text(
+                    stringResource(R.string.satellite_heure, heure(d.instant, lieu?.fuseau ?: ZoneId.systemDefault())),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 else -> Unit
             }
             Text(
@@ -228,7 +233,7 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
                 is Donnees.Radar -> donnees.images.forEachIndexed { i, r ->
                     ajouterTuiles(nouveau, "radar$i", r.tuiles, ZOOM_MAXIMAL_RADAR, opacite = 0f)
                 }
-                Donnees.Satellite -> ajouterTuiles(nouveau, "satellite", urlSatellite(), 9, opacite = 1f)
+                is Donnees.Satellite -> ajouterTuiles(nouveau, "satellite", urlSatellite(donnees.instant), 9, opacite = 1f)
                 is Donnees.Villes -> ajouterVilles(contexte, nouveau, donnees.villes)
                 else -> Unit
             }

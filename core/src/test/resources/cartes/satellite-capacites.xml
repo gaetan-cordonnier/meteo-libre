@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0">
+  <Capability>
+    <Layer>
+      <Name>rgb_geocolour</Name>
+      <Dimension name="time" default="2026-12-24T12:30:00Z" units="ISO8601" nearestValue="1">2024-09-23T00:00:00.000Z/2026-12-24T12:30:00.000Z/PT10M</Dimension>
+    </Layer>
+  </Capability>
+</WMS_Capabilities>

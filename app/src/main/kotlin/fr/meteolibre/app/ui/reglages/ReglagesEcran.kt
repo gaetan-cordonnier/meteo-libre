@@ -39,6 +39,10 @@ import android.app.TimePickerDialog
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import fr.meteolibre.app.ui.demandeDePosition
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -148,13 +152,20 @@ private val TeinteSombre.nom: Int get() = when (this) {
 private fun <T : Enum<T>> suivant(valeurs: List<T>, actuelle: T) = valeurs[(actuelle.ordinal + 1) % valeurs.size]
 
 @Composable
-fun ReglagesEcran(etat: EtatReglages, modele: ReglagesViewModel, voirSources: () -> Unit, modifier: Modifier = Modifier) {
+fun ReglagesEcran(
+    etat: EtatReglages,
+    modele: ReglagesViewModel,
+    voirSources: () -> Unit,
+    positionModifiee: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val r = etat.reglages
     val contexte = LocalContext.current
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = marge),
         verticalArrangement = Arrangement.spacedBy(espacement),
     ) {
+        BlocPosition(r, modele::modifier, positionModifiee)
         BlocNotifications(r, etat.cleRenseignee, modele::modifier)
         Text(stringResource(R.string.affichage), fontWeight = FontWeight.Bold)
         Bloc {
@@ -346,6 +357,29 @@ private fun Interrupteur(nom: String, detail: String, actif: Boolean, changer: (
     }
 
 @Composable
+private fun BlocPosition(r: Reglages, modifier: (Reglages) -> Unit, positionModifiee: () -> Unit) {
+    val contexte = LocalContext.current
+    fun permise() = contexte.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    var autorisee by remember { mutableStateOf(permise()) }
+    // Elle a pu être accordée ou retirée dans les réglages d'Android.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { autorisee = permise() }
+    fun garder(voulue: Boolean) {
+        autorisee = permise()
+        modifier(r.copy(localisation = voulue))
+        positionModifiee()
+    }
+    val demander = demandeDePosition(::garder)
+
+    Text(stringResource(R.string.localisation), fontWeight = FontWeight.Bold)
+    Bloc {
+        Interrupteur(
+            stringResource(R.string.localisation_utiliser), stringResource(R.string.localisation_detail),
+            r.localisation && autorisee,
+        ) { if (it) demander() else garder(false) }
+    }
+}
+
+@Composable
 private fun BlocNotifications(r: Reglages, cleRenseignee: Boolean, modifier: (Reglages) -> Unit) {
     val contexte = LocalContext.current
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -384,7 +418,7 @@ private fun BlocNotifications(r: Reglages, cleRenseignee: Boolean, modifier: (Re
                 ).show()
             }
         }
-        if (r.alerteVigilance) {
+        if (r.alerteVigilance && r.localisation) {
             Interrupteur(
                 stringResource(R.string.alerte_geolocalisee), stringResource(R.string.alerte_geolocalisee_detail),
                 r.alerteGeolocalisee,
