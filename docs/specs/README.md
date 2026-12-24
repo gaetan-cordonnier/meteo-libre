@@ -29,6 +29,7 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 23 | Finition et livraison | 01 à 22 | opus | fait (essai téléphone en attente) |
 
 ## Ajouts après la spec 23 (version 0.2.0)
+- Version 1.2.2 : première carte avec min / max en grand et indice UV à gauche, vent et rafales à droite ; accueil plus aéré avec un filigrane météo ; barre du bas plus contrastée.
 - Version 1.2.1 : rafales en jaune dès 30 km/h, orange dès 50, rouge dès 80 (remplace les seuils de la 1.2.0).
 - Version 1.2.0 : pictogrammes et flèche du vent sur la première carte, rafales en jaune (50 km/h), orange (80) et rouge (100), carte de vigilance dans son onglet, cartes non orientables, villes de la carte des prévisions qui se révèlent en zoomant, icônes météo détaillées et icône du jour calculée sur les heures de journée, filigranes sur les pages montagne, mer, forêts et restrictions d'eau, seize photos de fond (une par temps, de jour et de nuit). Radar lu en boucle dès l'ouverture (sauf animations coupées), départements listés sous la carte de vigilance en noir et blanc ou contraste renforcé, MapLibre en variante OpenGL (la variante Vulkan plantait sur les appareils sans Vulkan). Vérifié sur un émulateur Android 8.0.
 - Marées dans Météo marine (coefmaree.fr ; ailleurs, horaires approximatifs d'Open-Meteo, avec lien SHOM pour Boulogne, Calais, Dunkerque) : écran à vérifier.

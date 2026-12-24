@@ -81,7 +81,7 @@ fun CartePluie(pluie: PluieProchaine, fuseau: ZoneId) {
 @Composable
 private fun Graphique(pluie: PluieProchaine, resume: String, fuseau: ZoneId) {
     val bleu = LocalJetons.current.pluie
-    val carte = MaterialTheme.colorScheme.surfaceContainer
+    val carte = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
     val filet = MaterialTheme.colorScheme.outlineVariant
     val style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val mesure = rememberTextMeasurer()

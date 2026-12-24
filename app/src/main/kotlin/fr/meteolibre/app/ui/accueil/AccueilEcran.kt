@@ -12,6 +12,8 @@ import fr.meteolibre.app.ui.Rafales
 import fr.meteolibre.core.domain.secteurVent
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.ContentScale
 import fr.meteolibre.app.ui.theme.photoFond
 import fr.meteolibre.core.domain.fondMeteo
@@ -55,6 +57,7 @@ import fr.meteolibre.app.ui.heure
 import fr.meteolibre.app.ui.vitesse
 import fr.meteolibre.app.ui.theme.LocalJetons
 import fr.meteolibre.app.ui.theme.espacement
+import fr.meteolibre.app.ui.theme.espacementAccueil
 import fr.meteolibre.app.ui.theme.marge
 import fr.meteolibre.core.domain.ErreurSource
 import fr.meteolibre.core.domain.temps
@@ -99,44 +102,61 @@ fun AccueilEcran(
 private fun Contenu(etat: EtatAccueil.Contenu, actualiser: () -> Unit, modifier: Modifier, enTete: @Composable () -> Unit, eau: @Composable () -> Unit, iss: @Composable () -> Unit, photos: Boolean, saints: Boolean, ordre: List<Tuile>) {
     val fuseau = etat.previsions.lieu.fuseau
     val releve = heure(etat.previsions.releve, fuseau)
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = marge),
-        verticalArrangement = Arrangement.spacedBy(espacement),
-    ) {
-        etat.erreur?.let {
-            Text(
-                stringResource(R.string.donnees_anciennes, stringResource(it.message()), releve),
-                Modifier.fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
-                    .padding(12.dp),
+    // Un dessin au trait derrière la page, omis en contraste renforcé ; les cartes le laissent deviner.
+    val filigrane = !LocalJetons.current.contraste
+    val couleurs = MaterialTheme.colorScheme
+    Box(modifier.fillMaxSize()) {
+        if (filigrane) {
+            // Décor : rien à dire au lecteur d'écran.
+            Image(
+                painterResource(R.drawable.filigrane_meteo), null, Modifier.matchParentSize(),
+                alignment = Alignment.BottomCenter, contentScale = ContentScale.Crop, alpha = 0.16f,
+                colorFilter = ColorFilter.tint(couleurs.onBackground),
             )
         }
-        enTete()
-        Bandeau(etat, photos)
-        ordre.forEach { tuile ->
-            // La clé garde à chaque tuile son état quand elle change de place.
-            key(tuile) {
-                when (tuile) {
-                    Tuile.HEURES -> BandeHoraire(etat, fuseau)
-                    Tuile.QUINZAINE -> CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
-                    Tuile.PLUIE -> etat.pluie?.let { CartePluie(it, fuseau) }
-                    Tuile.EAU -> eau()
-                    Tuile.SOLEIL -> CarteSoleil(etat.previsions.lieu, etat.instant)
-                    Tuile.EPHEMERIDE -> CarteEphemeride(etat.previsions.lieu, etat.instant)
-                    Tuile.ISS -> iss()
-                    // Le calendrier des fêtes est français.
-                    Tuile.SAINTS -> if (saints && etat.previsions.lieu.pays == "FR") {
-                        CarteSaints(etat.previsions.lieu, etat.instant)
+        MaterialTheme(
+            colorScheme = if (filigrane) couleurs.copy(surfaceContainer = couleurs.surfaceContainer.copy(alpha = 0.88f)) else couleurs,
+        ) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = marge),
+                verticalArrangement = Arrangement.spacedBy(espacementAccueil),
+            ) {
+                etat.erreur?.let {
+                    Text(
+                        stringResource(R.string.donnees_anciennes, stringResource(it.message()), releve),
+                        Modifier.fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+                            .padding(12.dp),
+                    )
+                }
+                enTete()
+                Bandeau(etat, photos)
+                ordre.forEach { tuile ->
+                    // La clé garde à chaque tuile son état quand elle change de place.
+                    key(tuile) {
+                        when (tuile) {
+                            Tuile.HEURES -> BandeHoraire(etat, fuseau)
+                            Tuile.QUINZAINE -> CarteQuinzaine(etat.previsions, etat.instant.atZone(fuseau).toLocalDate())
+                            Tuile.PLUIE -> etat.pluie?.let { CartePluie(it, fuseau) }
+                            Tuile.EAU -> eau()
+                            Tuile.SOLEIL -> CarteSoleil(etat.previsions.lieu, etat.instant)
+                            Tuile.EPHEMERIDE -> CarteEphemeride(etat.previsions.lieu, etat.instant)
+                            Tuile.ISS -> iss()
+                            // Le calendrier des fêtes est français.
+                            Tuile.SAINTS -> if (saints && etat.previsions.lieu.pays == "FR") {
+                                CarteSaints(etat.previsions.lieu, etat.instant)
+                            }
+                        }
                     }
                 }
+                Text(
+                    stringResource(R.string.sources, releve),
+                    Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(actualiser, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.actualiser)) }
             }
         }
-        Text(
-            stringResource(R.string.sources, releve),
-            Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(actualiser, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.actualiser)) }
     }
 }
 
@@ -167,17 +187,36 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
                 IconeMeteo(temps, Modifier.size(120.dp))
             }
             Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
-            // Deux mesures par ligne, aérées : d'abord à l'écart du ressenti, puis entre elles.
-            Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(20.dp)) {
-                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
-                    Mesure(R.drawable.ic_vent, R.string.vent, Modifier.weight(1f)) { Vent(heure?.vent, heure?.directionVent) }
-                    Mesure(R.drawable.ic_rafales, R.string.rafales, Modifier.weight(1f)) { Rafales(heure?.rafales, vitesse(heure?.rafales)) }
-                }
-                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
-                    Mesure(R.drawable.ic_uv, R.string.uv, Modifier.weight(1f)) { Valeur(entier(heure?.uv)) }
-                    Mesure(R.drawable.ic_temperature, R.string.min_max, Modifier.weight(1f)) {
-                        Valeur("${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
+            // À gauche les extrêmes du jour en grand et l'indice UV ; à droite le vent et les rafales.
+            val extremes: @Composable (Modifier) -> Unit = { place ->
+                Column(place, Arrangement.spacedBy(16.dp)) {
+                    Mesure(R.drawable.ic_temperature, R.string.min_max, Modifier) {
+                        Text("${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}", fontSize = 32.sp, fontWeight = FontWeight.Bold)
                     }
+                    // L'indice tient sur une ligne : picto, nom et valeur côte à côte.
+                    Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_uv), null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.uv), style = MaterialTheme.typography.bodyMedium)
+                        Valeur(entier(heure?.uv))
+                    }
+                }
+            }
+            val vents: @Composable (Modifier) -> Unit = { place ->
+                Column(place, Arrangement.spacedBy(16.dp)) {
+                    Mesure(R.drawable.ic_vent, R.string.vent, Modifier) { Vent(heure?.vent, heure?.directionVent) }
+                    Mesure(R.drawable.ic_rafales, R.string.rafales, Modifier) { Rafales(heure?.rafales, vitesse(heure?.rafales)) }
+                }
+            }
+            // En grande police, côte à côte les mots se coupent : les deux blocs passent l'un sous l'autre.
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(16.dp)) {
+                    extremes(Modifier)
+                    vents(Modifier)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                    extremes(Modifier.weight(1.6f))
+                    vents(Modifier.weight(1f))
                 }
             }
         }

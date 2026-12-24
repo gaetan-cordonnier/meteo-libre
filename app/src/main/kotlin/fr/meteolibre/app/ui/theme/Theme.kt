@@ -135,6 +135,8 @@ val LocalMonochrome = staticCompositionLocalOf { false }
 
 val marge = 16.dp
 val espacement = 12.dp
+/** Les cartes de l'accueil sont plus aérées, pour laisser voir le filigrane. */
+val espacementAccueil = 20.dp
 
 /** Contraste renforcé : noir et blanc francs, un seul accent. */
 private val contrasteClair = Palette(lightColorScheme(

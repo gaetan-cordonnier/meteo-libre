@@ -38,6 +38,7 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -157,13 +158,22 @@ fun Navigation(
                 val densite = LocalDensity.current
                 val limitee = if (densite.fontScale <= 1.3f) densite else Density(densite.density, 1.3f)
                 CompositionLocalProvider(LocalDensity provides limitee) {
-                    NavigationBar {
+                    // Teintée pour se détacher des cartes blanches, avec l'onglet ouvert sur une pastille pleine.
+                    val couleurs = MaterialTheme.colorScheme
+                    NavigationBar(containerColor = couleurs.surfaceContainerHighest) {
                         Onglet.entries.forEach {
                             NavigationBarItem(
                                 selected = it == onglet,
                                 onClick = { changer(it) },
                                 icon = { Icon(painterResource(it.icone), contentDescription = null) },
                                 label = { Text(stringResource(it.nom)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = couleurs.primary,
+                                    selectedIconColor = couleurs.onPrimary,
+                                    selectedTextColor = couleurs.onSurface,
+                                    unselectedIconColor = couleurs.onSurface,
+                                    unselectedTextColor = couleurs.onSurface,
+                                ),
                             )
                         }
                     }
