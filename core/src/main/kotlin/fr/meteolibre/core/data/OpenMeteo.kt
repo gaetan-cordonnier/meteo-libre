@@ -8,6 +8,7 @@ import fr.meteolibre.core.domain.PluieHeure
 import fr.meteolibre.core.domain.Previsions
 import fr.meteolibre.core.domain.Resultat
 import fr.meteolibre.core.domain.SourcePrevisions
+import fr.meteolibre.core.domain.cielVoile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -26,7 +27,8 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 private const val HEURES = "temperature_2m,apparent_temperature,precipitation,precipitation_probability," +
-    "weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,is_day"
+    "weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,is_day," +
+    "cloud_cover_low,cloud_cover_mid,cloud_cover_high"
 private const val JOURS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum," +
     "wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset"
 
@@ -101,6 +103,7 @@ internal fun decoder(corps: String, lieu: Lieu, releve: Instant): Previsions {
             directionVent = h.valeur("wind_direction_10m", i)?.roundToInt(),
             uv = h.valeur("uv_index", i),
             estJour = h.valeur("is_day", i)?.let { it == 1.0 },
+            voile = cielVoile(h.valeur("cloud_cover_low", i), h.valeur("cloud_cover_mid", i), h.valeur("cloud_cover_high", i)),
         )
     }
 

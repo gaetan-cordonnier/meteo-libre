@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -41,7 +40,9 @@ import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.heure
 import fr.meteolibre.app.ui.theme.espacement
 import fr.meteolibre.app.ui.theme.marge
+import fr.meteolibre.app.ui.theme.surTeinte
 import fr.meteolibre.app.ui.theme.teinte
+import androidx.compose.ui.graphics.Color
 import fr.meteolibre.core.domain.Couleur
 import fr.meteolibre.core.domain.alerteCle
 import fr.meteolibre.core.domain.ErreurSource
@@ -52,7 +53,7 @@ import java.time.Instant
 import kotlinx.coroutines.delay
 
 @StringRes
-private fun nomCouleur(couleur: Couleur): Int = when (couleur) {
+internal fun nomCouleur(couleur: Couleur): Int = when (couleur) {
     Couleur.VERT -> R.string.vert
     Couleur.JAUNE -> R.string.jaune
     Couleur.ORANGE -> R.string.orange
@@ -73,10 +74,6 @@ internal fun nomPhenomene(type: Int): Int = when (type) {
     9 -> R.string.phenomene_vagues
     else -> R.string.phenomene_autre
 }
-
-/** Jaune et orange sont clairs : texte sombre pour rester lisible. */
-private fun surCouleur(couleur: Couleur) =
-    if (couleur == Couleur.JAUNE || couleur == Couleur.ORANGE) Color(0xFF12241F) else Color.White
 
 /** Heure courante, rafraîchie chaque minute et à chaque retour : une période finie disparaît. */
 @Composable
@@ -124,17 +121,31 @@ fun BandeauVigilance(etat: EtatVigilance, ouvrir: () -> Unit, modifier: Modifier
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.vigilance_bandeau, stringResource(nomCouleur(periode.couleur)).lowercase(), noms),
-                color = surCouleur(periode.couleur), fontWeight = FontWeight.Bold,
+                color = periode.couleur.surTeinte(), fontWeight = FontWeight.Bold,
             )
             if (contenu.erreur != null) {
                 Text(
                     stringResource(R.string.vigilance_ancienne),
-                    color = surCouleur(periode.couleur), style = MaterialTheme.typography.bodySmall,
+                    color = periode.couleur.surTeinte(), style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
-        Text("(${vigilance.departement}) ›", color = surCouleur(periode.couleur))
+        Text("(${vigilance.departement}) ›", color = periode.couleur.surTeinte())
     }
+}
+
+/** La couleur du département, en tête d'écran. */
+@Composable
+private fun Niveau(departement: String, couleur: Couleur) = Column(
+    Modifier.fillMaxWidth().background(couleur.teinte(), MaterialTheme.shapes.medium)
+        .semantics(mergeDescendants = true) {}.padding(16.dp),
+) {
+    val nom = if (couleur == Couleur.VERT) R.string.verte else nomCouleur(couleur)
+    Text(
+        stringResource(R.string.vigilance_titre, stringResource(nom).lowercase()),
+        color = couleur.surTeinte(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+    )
+    Text(stringResource(R.string.vigilance_departement, departement), color = couleur.surTeinte())
 }
 
 @Composable
@@ -164,7 +175,7 @@ private fun Pastille(couleur: Couleur, texte: String) =
         Text(
             stringResource(nomCouleur(couleur)),
             Modifier.background(couleur.teinte(), MaterialTheme.shapes.small).padding(horizontal = 10.dp, vertical = 4.dp),
-            color = surCouleur(couleur), fontWeight = FontWeight.Bold,
+            color = couleur.surTeinte(), fontWeight = FontWeight.Bold,
         )
     }
 
@@ -199,6 +210,10 @@ fun VigilanceEcran(
                 if (etat.erreur != null) Text(stringResource(R.string.vigilance_ancienne), textAlign = TextAlign.Center)
                 val valide = etat.vigilance.valideA(maintenant())
                 if (valide == null) Text(stringResource(R.string.vigilance_inconnue), textAlign = TextAlign.Center)
+                if (valide != null) {
+                    Niveau(valide.departement, valide.periodes.first().couleur)
+                    CarteVigilance(valide.periodes, lieu)
+                }
                 valide?.periodes?.forEach { Periode(it, lieu) }
                 Text(
                     stringResource(

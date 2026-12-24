@@ -21,14 +21,27 @@ import fr.meteolibre.core.domain.Temps
 fun Icone.dessin(): Int = when (this) {
     Icone.SOLEIL -> R.drawable.ic_meteo_soleil
     Icone.NUIT -> R.drawable.ic_meteo_nuit
+    Icone.PEU_NUAGEUX -> R.drawable.ic_meteo_peu_nuageux
+    Icone.NUIT_PEU_NUAGEUSE -> R.drawable.ic_meteo_nuit_peu_nuageuse
     Icone.ECLAIRCIES -> R.drawable.ic_meteo_eclaircies
     Icone.NUIT_NUAGEUSE -> R.drawable.ic_meteo_nuit_nuageuse
+    Icone.CIEL_VOILE -> R.drawable.ic_meteo_ciel_voile
+    Icone.NUIT_VOILEE -> R.drawable.ic_meteo_nuit_voilee
     Icone.COUVERT -> R.drawable.ic_meteo_couvert
     Icone.BROUILLARD -> R.drawable.ic_meteo_brouillard
+    Icone.BRUME_SOLEIL -> R.drawable.ic_meteo_brume_soleil
+    Icone.BRUINE -> R.drawable.ic_meteo_bruine
+    Icone.PLUIE_FAIBLE -> R.drawable.ic_meteo_pluie_faible
     Icone.PLUIE -> R.drawable.ic_meteo_pluie
+    Icone.FORTE_PLUIE -> R.drawable.ic_meteo_forte_pluie
+    Icone.VERGLAS -> R.drawable.ic_meteo_verglas
     Icone.AVERSES -> R.drawable.ic_meteo_averses
+    Icone.AVERSES_NUIT -> R.drawable.ic_meteo_averses_nuit
     Icone.ORAGE -> R.drawable.ic_meteo_orage
+    Icone.GRELE -> R.drawable.ic_meteo_grele
     Icone.NEIGE -> R.drawable.ic_meteo_neige
+    Icone.AVERSES_NEIGE -> R.drawable.ic_meteo_averses_neige
+    Icone.AVERSES_NEIGE_NUIT -> R.drawable.ic_meteo_averses_neige_nuit
     Icone.INCONNU -> R.drawable.ic_meteo_inconnu
 }
 

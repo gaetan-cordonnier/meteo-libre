@@ -27,6 +27,8 @@ data class Heure(
     val directionVent: Int? = null,
     val uv: Double? = null,
     val estJour: Boolean? = null,
+    /** Seuls des nuages hauts voilent le ciel. */
+    val voile: Boolean = false,
 )
 
 data class Jour(
@@ -68,6 +70,8 @@ data class PeriodeVigilance(
     val fin: Instant,
     val couleur: Couleur,
     val phenomenes: List<Phenomene>,
+    /** Couleur de chaque département de métropole, pour la carte. */
+    val departements: Map<String, Couleur> = emptyMap(),
 )
 
 data class Vigilance(val departement: String, val releve: Instant, val periodes: List<PeriodeVigilance>) {

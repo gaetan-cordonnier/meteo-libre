@@ -5,16 +5,23 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FondsTest {
-    @Test fun leTempsChoisitLaPhoto() = assertEquals(
-        listOf("soleil", "couvert", "brouillard", "pluie", "neige", "pluie", "neige", "orage"),
-        listOf(0, 3, 45, 61, 73, 81, 85, 95).map { fondMeteo(it, true) },
+    private val codes = listOf(0, 1, 2, 3, 45, 61, 73, 81, 85, 95)
+
+    @Test fun leTempsDeJourChoisitLaPhoto() = assertEquals(
+        listOf("soleil", "peu_nuageux", "eclaircies", "couvert", "brouillard", "pluie", "neige", "pluie", "neige", "orage"),
+        codes.map { fondMeteo(it, true) },
     )
 
-    @Test fun nuitEtInconnu() {
-        assertEquals("nuit", fondMeteo(1, false))
-        assertEquals("nuit_pluie", fondMeteo(63, false))
-        assertEquals("nuit_pluie", fondMeteo(80, false))
-        assertEquals("nuit_couverte", fondMeteo(3, false))
-        assertNull(fondMeteo(null, true))
+    @Test fun etCelleDeNuit() = assertEquals(
+        listOf("nuit", "nuit", "nuit_nuageuse", "nuit_couverte", "nuit_brouillard", "nuit_pluie", "nuit_neige", "nuit_pluie", "nuit_neige", "nuit_orage"),
+        codes.map { fondMeteo(it, false) },
+    )
+
+    @Test fun cielVoile() {
+        assertEquals("ciel_voile", fondMeteo(1, true, voile = true))
+        assertEquals("nuit_nuageuse", fondMeteo(1, false, voile = true))
+        assertEquals("couvert", fondMeteo(3, true, voile = true))
     }
+
+    @Test fun inconnu() = assertNull(fondMeteo(null, true))
 }

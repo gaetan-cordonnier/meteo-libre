@@ -56,6 +56,7 @@ import kotlinx.coroutines.delay
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -71,6 +72,8 @@ import org.maplibre.geojson.Point
 import java.time.ZoneId
 
 private const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
+
+private val METROPOLE = LatLngBounds.from(51.2, 9.6, 41.3, -5.2)
 
 private enum class Vue(val nom: Int, val zoom: Double) {
     RADAR(R.string.carte_radar, 6.0),
@@ -180,7 +183,11 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
             }
         }
         cycle.addObserver(observateur)
-        vueCarte.getMapAsync { carte = it }
+        vueCarte.getMapAsync {
+            // Le nord reste en haut : une carte tournée par mégarde est difficile à relire.
+            it.uiSettings.isRotateGesturesEnabled = false
+            carte = it
+        }
         onDispose {
             cycle.removeObserver(observateur)
             vueCarte.onPause()
@@ -189,6 +196,10 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
         }
     }
     LaunchedEffect(carte, lieu, vue) {
+        // Les prévisions ne couvrent que la métropole ; radar et satellite servent aussi en voyage.
+        val france = vue == Vue.PREVISIONS
+        carte?.setMinZoomPreference(if (france) Vue.PREVISIONS.zoom else 0.0)
+        carte?.setLatLngBoundsForCameraTarget(if (france) METROPOLE else null)
         carte?.cameraPosition = CameraPosition.Builder()
             // La carte des prévisions montre la France entière.
             .target(if (vue == Vue.PREVISIONS || lieu == null) LatLng(46.5, 2.2) else LatLng(lieu.latitude, lieu.longitude))
@@ -215,7 +226,7 @@ private fun Carte(vue: Vue, donnees: Donnees, image: Int, lieu: Lieu?, modifier:
             style?.getLayer("radar$i")?.setProperties(PropertyFactory.rasterOpacity(if (i == image) 0.8f else 0f))
         }
     }
-    val enonce = (donnees as? Donnees.Villes)?.villes?.joinToString(". ") {
+    val enonce = (donnees as? Donnees.Villes)?.villes?.filter { it.ville.rang == 0 }?.joinToString(". ") {
         "${it.ville.nom}, ${temps(it.codeMeteo, it.estJour).libelle}, ${degres(it.temperature)}"
     }
     AndroidView({ vueCarte }, if (enonce == null) modifier else modifier.semantics { contentDescription = enonce })
@@ -241,26 +252,33 @@ private fun image(contexte: Context, icone: Icone): Bitmap {
 
 private fun ajouterVilles(contexte: Context, style: Style, villes: List<TempsVille>) {
     Icone.entries.forEach { style.addImage(it.name, image(contexte, it)) }
+    // Les couches ajoutées en dernier se placent les premières : les grandes villes réservent leur place.
+    coucheVilles(style, "moyennes", villes.filter { it.ville.rang == 2 }, toujours = false, zoomMinimal = 6.5f)
+    coucheVilles(style, "autres", villes.filter { it.ville.rang == 1 }, toujours = false)
+    coucheVilles(style, "villes", villes.filter { it.ville.rang == 0 }, toujours = true)
+}
+
+/** Sans [toujours], une ville ne s'affiche que si elle n'en touche aucune autre : zoomer en révèle. */
+private fun coucheVilles(style: Style, id: String, villes: List<TempsVille>, toujours: Boolean, zoomMinimal: Float = 0f) {
     val points = villes.map { v ->
         Feature.fromGeometry(Point.fromLngLat(v.ville.longitude, v.ville.latitude)).apply {
             addStringProperty("icone", temps(v.codeMeteo, v.estJour).icone.name)
             addStringProperty("texte", "${v.ville.nom}\n${degres(v.temperature)}")
         }
     }
-    style.addSource(GeoJsonSource("villes", FeatureCollection.fromFeatures(points)))
+    style.addSource(GeoJsonSource(id, FeatureCollection.fromFeatures(points)))
     style.addLayer(
-        SymbolLayer("villes", "villes").withProperties(
+        SymbolLayer(id, id).withProperties(
             PropertyFactory.iconImage("{icone}"),
-            PropertyFactory.iconAllowOverlap(true),
-            // Aucune ville ne doit disparaître parce que son nom en touche un autre.
-            PropertyFactory.textAllowOverlap(true),
-            PropertyFactory.textIgnorePlacement(true),
+            PropertyFactory.iconSize(0.85f),
+            PropertyFactory.iconAllowOverlap(toujours),
+            PropertyFactory.textAllowOverlap(toujours),
             PropertyFactory.textField("{texte}"),
             PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
-            PropertyFactory.textSize(13f),
-            PropertyFactory.textOffset(arrayOf(0f, 2.4f)),
+            PropertyFactory.textSize(12f),
+            PropertyFactory.textOffset(arrayOf(0f, 2.3f)),
             PropertyFactory.textHaloColor("#FFFFFF"),
             PropertyFactory.textHaloWidth(1.5f),
-        ),
+        ).apply { minZoom = zoomMinimal },
     )
 }

@@ -123,8 +123,9 @@
     <string name="cle_invalide">Le presse-papiers ne contient pas une clé complète</string>
     <string name="coller">Coller</string>
     <string name="effacer">Effacer</string>
-    <string name="attributions">Prévisions : Open-Meteo (CC BY 4.0), à partir des modèles de Météo-France, ECMWF, DWD, NOAA et Met Office.\nVigilance : Météo-France (Licence Ouverte).\nCommunes : geo.api.gouv.fr.\nRestrictions d\'eau : Vigieau.\nMarées : IFREMER/PREVIMER (CC-BY) et marégraphes SHOM/REFMAR, via coefmaree.fr, ou modèle Open-Meteo.\nStation spatiale : wheretheiss.at.\nAstronomie : calculée sur le téléphone.\n\nApplication sans publicité ni traceur.</string>
+    <string name="attributions">Prévisions : Open-Meteo (CC BY 4.0), à partir des modèles de Météo-France, ECMWF, DWD, NOAA et Met Office.\nVigilance : Météo-France (Licence Ouverte).\nCommunes : geo.api.gouv.fr.\nRestrictions d\'eau : Vigieau.\nMarées : IFREMER/PREVIMER (CC-BY) et marégraphes SHOM/REFMAR, via coefmaree.fr, ou modèle Open-Meteo.\nStation spatiale : wheretheiss.at.\nAstronomie : calculée sur le téléphone.\n\nApplication sans publicité ni traceur. Contours des départements : IGN Admin Express, data.gouv.fr (ODbL).</string>
     <string name="vert">Vert</string>
+    <string name="verte">Verte</string>
     <string name="jaune">Jaune</string>
     <string name="orange">Orange</string>
     <string name="rouge">Rouge</string>
@@ -229,7 +230,7 @@
     <string name="vagues_jour">%1$s : jusqu\'à %2$s</string>
     <string name="mer_source">Vagues : Open-Meteo Marine, modèle peu précis près des côtes. Ne convient pas à la navigation.</string>
     <string name="mer_site">Bulletins marine sur meteofrance.com</string>
-    <string name="jour_lu">%1$s, %2$s, risque de pluie %3$s, minimum %4$s, maximum %5$s</string>
+    <string name="jour_lu">%1$s, %2$s, risque de pluie %3$s, minimum %4$s, maximum %5$s, rafales %6$s</string>
     <string name="radar_curseur">Heure de l\'image radar</string>
     <string name="marees">Marées</string>
     <string name="marees_port">%1$s, à %2$s km</string>
@@ -275,4 +276,25 @@
     <string name="iss_jour">Au soleil</string>
     <string name="iss_ombre">Dans l\'ombre</string>
     <string name="iss_carte">Planisphère avec la position et la trajectoire de la station</string>
+    <string-array name="vent_venant">
+        <item>Vent venant du nord</item>
+        <item>Vent venant du nord-est</item>
+        <item>Vent venant de l\'est</item>
+        <item>Vent venant du sud-est</item>
+        <item>Vent venant du sud</item>
+        <item>Vent venant du sud-ouest</item>
+        <item>Vent venant de l\'ouest</item>
+        <item>Vent venant du nord-ouest</item>
+    </string-array>
+    <string name="rafales_fortes">Rafales fortes</string>
+    <string name="rafales_tres_fortes">Rafales très fortes</string>
+    <string name="rafales_violentes">Rafales violentes</string>
+    <string name="rafales_legende">Rafales maximales en %1$s, sous chaque jour.</string>
+    <string name="vigilance_departement">Département %1$s</string>
+    <string name="vigilance_titre">Vigilance %1$s</string>
+    <string name="demain">Demain</string>
+    <string name="carte_vigilance">Carte de vigilance</string>
+    <string name="carte_vigilance_couleur">%1$s : %2$s</string>
+    <string name="paris_couronne">Paris et petite couronne</string>
+    <string name="attribution_contours">Contours : IGN Admin Express, data.gouv.fr (ODbL)</string>
 </resources>

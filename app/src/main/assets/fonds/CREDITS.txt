@@ -1,10 +1,17 @@
-pluie.jpg : Shixart1985, CC BY 2.0, « Close-up of the rain drops on a car window », Wikimedia Commons.
-nuit.jpg : « Winter Grand Triangle », Hajime Mizuno, CC BY-SA 4.0, fonds d'écran Ubuntu 26.04, réduite.
-orage.jpg : « Electric Veins of the Storm », Valentino martinez ferreira, CC BY-SA 4.0, fonds d'écran Ubuntu 26.04, réduite.
-neige.jpg : domaine public (CC0), https://stocksnap.io/photo/snow-winter-8AIPH8FZNX
-brouillard.jpg : domaine public (CC0), https://stocksnap.io/photo/mist-fog-MCQM9OZTXN
+peu_nuageux.jpg : Image de wirestock sur Magnific (licence gratuite, crédit obligatoire), https://www.magnific.com/fr/photos-gratuite/photo-verticale-du-magnifique-ciel-bleu-grands-nuages-blancs-couper-souffle_8054653.htm, recadrée et réduite.
+eclaircies.jpg : Bureau of Land Management Oregon and Washington, domaine public, « Sun Breaking Through (11571590625) », https://commons.wikimedia.org/wiki/File:Sun_Breaking_Through_(11571590625).jpg, recadrée et réduite.
+ciel_voile.jpg : Famartin, CC BY-SA 4.0, « 2019-11-07 14 17 51 Cirrostratus clouds obscuring the sun along Old Ox Road in the Dulles section of Sterling, Loudoun County, Virginia », https://commons.wikimedia.org/wiki/File:2019-11-07_14_17_51_Cirrostratus_clouds_obscuring_the_sun_along_Old_Ox_Road_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg, recadrée et réduite.
+couvert.jpg : BURYDLA 603 MPPOA, domaine public, « HK ND 香港北區 North District 粉嶺 Fanling 城巴 CityBus B7 tour view 烏雲蓋頂 grey rainy cloud sky May 2024 R12S 01 », https://commons.wikimedia.org/wiki/File:HK_ND_%E9%A6%99%E6%B8%AF%E5%8C%97%E5%8D%80_North_District_%E7%B2%89%E5%B6%BA_Fanling_%E5%9F%8E%E5%B7%B4_CityBus_B7_tour_view_%E7%83%8F%E9%9B%B2%E8%93%8B%E9%A0%82_grey_rainy_cloud_sky_May_2024_R12S_01.jpg, recadrée et réduite.
+brouillard.jpg : devx, CC BY-SA 3.0, « - panoramio - devx (4) », https://commons.wikimedia.org/wiki/File:-_panoramio_-_devx_(4).jpg, recadrée et réduite.
+pluie.jpg : Freddy2001, CC BY-SA 3.0, « 2016-08-06 Rügen, Regentropfen (freddy2001) », https://commons.wikimedia.org/wiki/File:2016-08-06_R%C3%BCgen,_Regentropfen_(freddy2001).jpg, recadrée et réduite.
+neige.jpg : W.carter, CC BY-SA 4.0, « Hoar frost on trees along Myrstigen 2 », https://commons.wikimedia.org/wiki/File:Hoar_frost_on_trees_along_Myrstigen_2.jpg, recadrée et réduite.
+nuit.jpg : Yxh1433, CC BY-SA 4.0, « Anji County Starry Sky », https://commons.wikimedia.org/wiki/File:Anji_County_Starry_Sky.jpg, recadrée et réduite.
+nuit_nuageuse.jpg : Linda Xu rhindaxu, domaine public, « Moonlit Moments (Unsplash) », https://commons.wikimedia.org/wiki/File:Moonlit_Moments_(Unsplash).jpg, recadrée et réduite.
+nuit_brouillard.jpg : Marek Ślusarczyk (Tupungato) Photo portfolio, CC BY 3.0, « 07 Driving in fog - car in low visibility dangerous weather conditions », https://commons.wikimedia.org/wiki/File:07_Driving_in_fog_-_car_in_low_visibility_dangerous_weather_conditions.jpg, recadrée et réduite.
+nuit_orage.jpg : Rollingskyphoto, CC BY 4.0, « High Quality Lightning Strike », https://commons.wikimedia.org/wiki/File:High_Quality_Lightning_Strike.jpg, recadrée et réduite.
+nuit_neige.jpg : René Bürki, CC BY 3.0, « Church In The Moonlight (94697691) », https://commons.wikimedia.org/wiki/File:Church_In_The_Moonlight_(94697691).jpg, recadrée et réduite.
+orage.jpg : guillaumeb, Pexels (licence Pexels), https://www.pexels.com/fr-fr/photo/orage-spectaculaire-au-dessus-des-terres-agricoles-38299286/, recadrée et réduite.
 soleil.jpg : domaine public (CC0), https://www.rawpixel.com/image/5938087/sun-and-some-clouds
-couvert.jpg : domaine public (CC0), https://stocksnap.io/photo/cloudy-sky-SN4EE3LVAM
 nuit_pluie.jpg : Valentin Müller, Unsplash (licence Unsplash), https://unsplash.com/fr/photos/gouttes-de-rosee-sur-le-panneau-de-verre-bWtd1ZyEy6w, recadrée et réduite.
 nuit_couverte.jpg : Pexels (licence Pexels), https://www.pexels.com/fr-fr/photo/nuageux-pleine-lune-ciel-de-nuit-contre-plongee-9313838/, réduite.
 Silhouette de la station spatiale : NASA, domaine public, https://commons.wikimedia.org/wiki/File:International_Space_Station.svg

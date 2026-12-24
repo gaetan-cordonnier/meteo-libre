@@ -135,6 +135,6 @@ python3 scripts/device.py   # installe et lance sur un téléphone branché
 
 ## Sources des données et crédits
 
-Open-Meteo (CC BY 4.0), Météo-France (Licence Ouverte), geo.api.gouv.fr, Vigieau, coefmaree.fr (IFREMER/PREVIMER, SHOM/REFMAR), RainViewer, EUMETSAT, OpenFreeMap, OpenStreetMap et wheretheiss.at.
+Open-Meteo (CC BY 4.0), Météo-France (Licence Ouverte), geo.api.gouv.fr, Vigieau, coefmaree.fr (IFREMER/PREVIMER, SHOM/REFMAR), RainViewer, EUMETSAT, OpenFreeMap, OpenStreetMap et wheretheiss.at. Contours des départements : IGN Admin Express, data.gouv.fr (ODbL), préparés par `scripts/contours.py`.
 
 Les auteurs et licences des photos et de la silhouette de la station sont dans [CREDITS.txt](app/src/main/assets/fonds/CREDITS.txt). Tout est aussi indiqué dans l'application, sous **Sources et licences**.

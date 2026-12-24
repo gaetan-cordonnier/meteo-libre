@@ -48,6 +48,16 @@ private val json = Json { ignoreUnknownKeys = true }
 /** Couleurs 1 à 4 de l'API. */
 private fun couleur(id: Int): Couleur = requireNotNull(Couleur.entries.getOrNull(id - 1)) { "couleur $id" }
 
+/** Numéro de département, Corse comprise : ni le total national « FRA » ni le littoral « 5910 ». */
+private val DEPARTEMENT = Regex("\\d{2}|2[AB]")
+
+private fun couleurs(domaines: List<Domaine>): Map<String, Couleur> = domaines
+    .groupBy { if (it.id.length == 4) it.id.removeSuffix("10") else it.id }
+    .filterKeys(DEPARTEMENT::matches)
+    .mapValues { (_, memes) ->
+        memes.flatMap { it.phenomenes }.maxOfOrNull { couleur(it.couleur) } ?: Couleur.VERT
+    }
+
 /**
  * Vigilance d'un département, ou null s'il est absent de la carte ou si toutes les périodes sont finies.
  * Le littoral est publié à part, sous le numéro du département suivi de « 10 ».
@@ -65,6 +75,7 @@ internal fun decoderVigilance(corps: String, departement: String, maintenant: In
         PeriodeVigilance(
             Instant.parse(periode.debut), Instant.parse(periode.fin),
             phenomenes.maxOfOrNull { it.couleur } ?: Couleur.VERT, phenomenes,
+            couleurs(periode.timelaps.domaines),
         )
     }.filter { it.fin > maintenant }
     if (periodes.isEmpty()) return null

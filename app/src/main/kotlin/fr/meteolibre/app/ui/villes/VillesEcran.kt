@@ -104,7 +104,7 @@ fun VillesEcran(
                         Favori(true) { modele.basculerFavori(lieu) }
                     } else {
                         actuel?.let { (heure, releveAncien) ->
-                            IconeMeteo(temps(heure.codeMeteo, heure.estJour ?: true), Modifier.size(44.dp))
+                            IconeMeteo(temps(heure.codeMeteo, heure.estJour ?: true, heure.voile), Modifier.size(44.dp))
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(degres(heure.temperature), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                                 releveAncien?.let { Text(it, style = MaterialTheme.typography.labelSmall) }

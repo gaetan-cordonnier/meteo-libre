@@ -32,7 +32,7 @@ import fr.meteolibre.core.domain.decider
 import fr.meteolibre.core.domain.delaiJusqua
 import fr.meteolibre.core.domain.departementsSuivis
 import fr.meteolibre.core.domain.phenomenesGraves
-import fr.meteolibre.core.domain.temps
+import fr.meteolibre.core.domain.tempsDe
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -175,7 +175,7 @@ class TacheResume(contexte: Context, parametres: WorkerParameters) : CoroutineWo
         val jour = previsions.jours.firstOrNull { it.date == aujourdhui } ?: return Result.success()
         fun degres(v: Double?) = v?.let { "${reglages.temperature.convertir(it).roundToInt()}°" } ?: "–"
         val texte = listOfNotNull(
-            temps(jour.codeMeteo).libelle,
+            previsions.tempsDe(jour, aujourdhui).libelle,
             "${degres(jour.temperatureMin)} / ${degres(jour.temperatureMax)}",
             jour.risquePluie?.let { contexte.getString(R.string.resume_pluie, it) },
         ).joinToString(", ")

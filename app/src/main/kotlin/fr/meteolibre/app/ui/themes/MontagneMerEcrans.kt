@@ -73,7 +73,7 @@ private fun Bulletin(b: BulletinNeige) = Carte {
 
 @Composable
 fun MontagneEcran(source: SourceMontagne, lieu: Lieu?, saisirCle: () -> Unit, modifier: Modifier = Modifier) =
-    Page(modifier) {
+    Page(modifier, R.drawable.filigrane_montagne) {
         var essai by remember { mutableIntStateOf(0) }
         var choisi by rememberSaveable { mutableStateOf<Int?>(null) }
         when (val r = charge(Unit, essai) { source.massifs() }) {
@@ -128,7 +128,7 @@ private fun Panne(erreur: ErreurSource, saisirCle: () -> Unit, reessayer: () -> 
 private fun metres(v: Double) = String.format(Locale.FRANCE, "%.1f m", v)
 
 @Composable
-fun MarineEcran(source: SourceMer, marees: SourceMarees, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier) {
+fun MarineEcran(source: SourceMer, marees: SourceMarees, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier, R.drawable.filigrane_mer) {
     var essai by remember { mutableIntStateOf(0) }
     Text(lieu.nom, style = MaterialTheme.typography.titleMedium)
     when (val r = charge(lieu, essai) { source.mer(lieu.latitude, lieu.longitude) }) {

@@ -83,4 +83,14 @@ class VigilanceTest {
     }
 
     @Test fun departementAbsent() = assertNull(charger(depot(), "99").vigilance)
+
+    @Test fun couleurDeChaqueDepartementPourLaCarte() {
+        val carte = charger(depot()).vigilance!!.periodes[0].departements
+        // Les 96 départements de métropole, sans le total national ni les bandes littorales.
+        assertEquals(96, carte.size)
+        assertEquals(Couleur.JAUNE, carte["64"])
+        assertEquals(Couleur.VERT, carte["59"])
+        assertNull(carte["FRA"])
+        assertNull(carte["5910"])
+    }
 }

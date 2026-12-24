@@ -14,7 +14,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import fr.meteolibre.core.data.DepotEau
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import fr.meteolibre.app.ui.theme.LocalJetons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,16 +73,38 @@ internal fun <T : Any> charge(cle: Any?, essai: Int, charger: suspend () -> T): 
     return valeur
 }
 
+/** Un dessin laisse deviner le fond à travers les cartes. */
+private val LocalOpaciteCartes = compositionLocalOf { 1f }
+
+/** [filigrane] : dessin au trait derrière la page, omis en contraste renforcé. */
 @Composable
-internal fun Page(modifier: Modifier, contenu: @Composable ColumnScope.() -> Unit) = Column(
-    modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(marge),
-    Arrangement.spacedBy(espacement), content = contenu,
-)
+internal fun Page(modifier: Modifier, @DrawableRes filigrane: Int? = null, contenu: @Composable ColumnScope.() -> Unit) {
+    val dessin = filigrane.takeUnless { LocalJetons.current.contraste }
+    Box(modifier.fillMaxSize()) {
+        if (dessin != null) {
+            // Décor : rien à dire au lecteur d'écran.
+            Image(
+                painterResource(dessin), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter, alpha = 0.16f,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+            )
+        }
+        CompositionLocalProvider(LocalOpaciteCartes provides if (dessin == null) 1f else 0.88f) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(marge),
+                Arrangement.spacedBy(espacement), content = contenu,
+            )
+        }
+    }
+}
 
 @Composable
 internal fun Carte(contenu: @Composable ColumnScope.() -> Unit) = Card(
     Modifier.fillMaxWidth(),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = LocalOpaciteCartes.current),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ),
 ) { Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp), content = contenu) }
 
 @Composable
@@ -135,7 +164,7 @@ private fun Zone(zone: ZoneEau) = Carte {
 }
 
 @Composable
-fun EauEcran(source: SourceEau, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier) {
+fun EauEcran(source: SourceEau, lieu: Lieu, modifier: Modifier = Modifier) = Page(modifier, R.drawable.filigrane_eau) {
     var essai by remember { mutableIntStateOf(0) }
     Text(lieu.nom, style = MaterialTheme.typography.titleMedium)
     when (val r = charge(lieu, essai) { source.zones(lieu.latitude, lieu.longitude) }) {
@@ -154,7 +183,7 @@ fun EauEcran(source: SourceEau, lieu: Lieu, modifier: Modifier = Modifier) = Pag
 }
 
 @Composable
-fun ForetsEcran(source: SourceForets, saisirCle: () -> Unit, modifier: Modifier = Modifier) = Page(modifier) {
+fun ForetsEcran(source: SourceForets, saisirCle: () -> Unit, modifier: Modifier = Modifier) = Page(modifier, R.drawable.filigrane_foret) {
     var essai by remember { mutableIntStateOf(0) }
     val etat = charge(Unit, essai) { source.etat() }
     if (etat == null) Attente(stringResource(R.string.chargement), Modifier.fillMaxWidth())

@@ -115,7 +115,7 @@ val TeinteSombre.palette: Palette get() = when (this) {
 }
 
 /** Jetons sans équivalent Material. */
-data class Jetons(val bandeau: Color, val surBandeau: Color, val pluie: Color)
+data class Jetons(val bandeau: Color, val surBandeau: Color, val pluie: Color, val contraste: Boolean = false)
 
 val LocalJetons = staticCompositionLocalOf { Jetons(Color(0xFF2C5580), Color.White, Color(0xFF1F6FB8)) }
 
@@ -125,6 +125,10 @@ fun Couleur.teinte(): Color = when (this) {
     Couleur.ORANGE -> Color(0xFFF28C28)
     Couleur.ROUGE -> Color(0xFFC8262C)
 }
+
+/** Jaune et orange sont clairs : texte sombre pour rester lisible. */
+fun Couleur.surTeinte(): Color =
+    if (this == Couleur.JAUNE || this == Couleur.ORANGE) Color(0xFF12241F) else Color.White
 
 /** Les cartes géographiques changent de mode de rendu pour suivre le noir et blanc. */
 val LocalMonochrome = staticCompositionLocalOf { false }
@@ -169,7 +173,7 @@ fun MeteoLibreTheme(
         foncé -> if (contraste) Color(0xFF9CD0FF) else Color(0xFF74B8F0)
         else -> if (contraste) Color(0xFF00458A) else Color(0xFF1F6FB8)
     }
-    CompositionLocalProvider(LocalJetons provides Jetons(palette.bandeau, Color.White, pluie)) {
+    CompositionLocalProvider(LocalJetons provides Jetons(palette.bandeau, Color.White, pluie, contraste)) {
         MaterialTheme(
             colorScheme = palette.couleurs,
             shapes = Shapes(medium = RoundedCornerShape(18.dp)),

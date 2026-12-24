@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.ABSENT
 import fr.meteolibre.app.ui.IconeMeteo
+import fr.meteolibre.app.ui.Rafales
+import fr.meteolibre.app.ui.unites
 import fr.meteolibre.app.ui.dateLongue
 import fr.meteolibre.app.ui.degres
 import fr.meteolibre.app.ui.entier
@@ -68,6 +70,10 @@ fun CarteQuinzaine(previsions: Previsions, aujourdhui: LocalDate) {
                     Jour(detail, aujourdhui, date == choisi) { choisi = if (choisi == date) "" else date }
                 }
             }
+            Text(
+                stringResource(R.string.rafales_legende, unites.vent.symbole), Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             jours.firstOrNull { it.jour.date.toString() == choisi }?.let {
                 Column(Modifier.padding(horizontal = 14.dp)) {
                     Text(dateLongue(it.jour.date), Modifier.padding(bottom = 8.dp), fontWeight = FontWeight.SemiBold)
@@ -84,8 +90,8 @@ private fun Jour(detail: DetailJour, aujourdhui: LocalDate, choisi: Boolean, cho
     val risque = jour.risquePluie?.let { stringResource(R.string.pourcent, it) } ?: ABSENT
     // Une phrase par jour pour le lecteur d'écran, plutôt que des nombres sans contexte.
     val phrase = stringResource(
-        R.string.jour_lu, dateLongue(jour.date), temps(jour.codeMeteo).libelle, risque,
-        degres(jour.temperatureMin), degres(jour.temperatureMax),
+        R.string.jour_lu, dateLongue(jour.date), detail.temps.libelle, risque,
+        degres(jour.temperatureMin), degres(jour.temperatureMax), vitesse(jour.rafales),
     )
     Column(
         Modifier
@@ -103,10 +109,14 @@ private fun Jour(detail: DetailJour, aujourdhui: LocalDate, choisi: Boolean, cho
             if (jour.date == aujourdhui) stringResource(R.string.aujourdhui_court) else jourCourt(jour.date),
             fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
         )
-        IconeMeteo(temps(jour.codeMeteo), Modifier.size(32.dp))
+        IconeMeteo(detail.temps, Modifier.size(32.dp))
         Text(risque, color = LocalJetons.current.pluie, style = MaterialTheme.typography.bodySmall)
         Text(degres(jour.temperatureMax), fontWeight = FontWeight.Bold)
         Text(degres(jour.temperatureMin), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Rafales(
+            jour.rafales, jour.rafales?.let { unites.vent.convertir(it).toString() } ?: ABSENT,
+            MaterialTheme.typography.bodySmall, picto = true,
+        )
     }
 }
 

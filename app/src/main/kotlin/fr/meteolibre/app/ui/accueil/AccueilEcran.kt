@@ -2,8 +2,14 @@ package fr.meteolibre.app.ui.accueil
 
 import fr.meteolibre.app.ui.Attente
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.FlowRow
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import fr.meteolibre.app.ui.Rafales
+import fr.meteolibre.core.domain.secteurVent
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -139,8 +145,8 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     val jetons = LocalJetons.current
     val heure = etat.maintenant
     val jour = etat.aujourdhui
-    val temps = temps(heure?.codeMeteo, heure?.estJour ?: true)
-    val fond = fondMeteo(heure?.codeMeteo, heure?.estJour ?: true)
+    val temps = temps(heure?.codeMeteo, heure?.estJour ?: true, heure?.voile == true)
+    val fond = fondMeteo(heure?.codeMeteo, heure?.estJour ?: true, heure?.voile == true)
     val photo = photoFond(fond.takeIf { photos })
     Card(
         Modifier.fillMaxWidth(),
@@ -161,28 +167,59 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
                 IconeMeteo(temps, Modifier.size(120.dp))
             }
             Text(stringResource(R.string.temps_ressenti, temps.libelle, degres(heure?.ressenti)), fontSize = 18.sp)
-            // Passe à la ligne en grande police au lieu de déborder.
-            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                Mesure(R.string.vent, vitesse(heure?.vent))
-                Mesure(R.string.rafales, vitesse(heure?.rafales))
-                Mesure(R.string.uv, entier(heure?.uv))
-                Mesure(R.string.min_max, "${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
+            // Deux mesures par ligne, aérées : d'abord à l'écart du ressenti, puis entre elles.
+            Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(20.dp)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
+                    Mesure(R.drawable.ic_vent, R.string.vent, Modifier.weight(1f)) { Vent(heure?.vent, heure?.directionVent) }
+                    Mesure(R.drawable.ic_rafales, R.string.rafales, Modifier.weight(1f)) { Rafales(heure?.rafales, vitesse(heure?.rafales)) }
+                }
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
+                    Mesure(R.drawable.ic_uv, R.string.uv, Modifier.weight(1f)) { Valeur(entier(heure?.uv)) }
+                    Mesure(R.drawable.ic_temperature, R.string.min_max, Modifier.weight(1f)) {
+                        Valeur("${degres(jour?.temperatureMin)} / ${degres(jour?.temperatureMax)}")
+                    }
+                }
             }
         }
     } }
 }
 
 /** Les photos de nuit, déjà sombres, sont moins assombries. */
-private fun voile(fond: String?) = when (fond) {
-    "nuit_couverte" -> 0.2f
-    "nuit_pluie" -> 0.3f
+private fun voile(fond: String?) = when {
+    fond == "nuit_couverte" -> 0.2f
+    fond?.startsWith("nuit") == true -> 0.3f
     else -> 0.5f
 }
 
 @Composable
-private fun Mesure(@StringRes nom: Int, valeur: String) = Column(Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}) {
-    Text(stringResource(nom), style = MaterialTheme.typography.bodySmall)
-    Text(valeur, fontWeight = FontWeight.SemiBold)
+private fun Mesure(
+    @DrawableRes picto: Int,
+    @StringRes nom: Int,
+    modifier: Modifier,
+    valeur: @Composable () -> Unit,
+) = Column(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Le libellé suffit au lecteur d'écran.
+        Icon(painterResource(picto), null, Modifier.size(18.dp))
+        Text(stringResource(nom), style = MaterialTheme.typography.bodyMedium)
+    }
+    valeur()
+}
+
+@Composable
+private fun Valeur(texte: String) = Text(texte, fontWeight = FontWeight.SemiBold)
+
+/** La flèche montre où va le vent ; le lecteur d'écran entend d'où il vient. */
+@Composable
+private fun Vent(kmh: Double?, direction: Int?) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Valeur(vitesse(kmh))
+    if (direction != null) {
+        Icon(
+            painterResource(R.drawable.ic_fleche),
+            stringArrayResource(R.array.vent_venant)[secteurVent(direction)],
+            Modifier.size(16.dp).rotate(direction + 180f),
+        )
+    }
 }
 
 @Composable
@@ -198,7 +235,7 @@ private fun BandeHoraire(etat: EtatAccueil.Contenu, fuseau: ZoneId) {
                     Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
                 ) {
                     Text(if (i == 0) stringResource(R.string.maintenant) else "${h.instant.atZone(fuseau).hour} h")
-                    IconeMeteo(temps(h.codeMeteo, h.estJour ?: true), Modifier.size(36.dp))
+                    IconeMeteo(temps(h.codeMeteo, h.estJour ?: true, h.voile), Modifier.size(36.dp))
                     Text(degres(h.temperature), fontWeight = FontWeight.SemiBold)
                 }
             }

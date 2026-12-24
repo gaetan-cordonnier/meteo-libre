@@ -1,5 +1,6 @@
 package fr.meteolibre.core.data
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +29,26 @@ class CartesDonneesTest {
         val temps = decoderVilles(fixture("villes"), villes)
         assertEquals(villes, temps.map { it.ville })
         assertTrue(temps.all { it.temperature != null })
+    }
+
+    @Test fun tempsDesVillesGardeUnQuartDHeure() = runBlocking {
+        var appels = 0
+        var maintenant = Instant.EPOCH
+        val source = SourceCartes({ _, _ -> appels++; ReponseHttp(200, fixture("villes")) }, { maintenant })
+        val villes = GRANDES_VILLES.take(2)
+        repeat(2) { source.villes(villes) }
+        assertEquals(1, appels)
+        maintenant = maintenant.plusSeconds(15 * 60)
+        source.villes(villes)
+        assertEquals(2, appels)
+    }
+
+    @Test fun villesDeLaCarte() {
+        assertEquals(12, GRANDES_VILLES.count { it.rang == 0 })
+        assertEquals(32, GRANDES_VILLES.count { it.rang == 1 })
+        assertTrue(GRANDES_VILLES.count { it.rang == 2 } > 80)
+        assertEquals(GRANDES_VILLES.size, GRANDES_VILLES.map { it.latitude to it.longitude }.toSet().size)
+        assertTrue(GRANDES_VILLES.all { it.latitude in 41.0..51.5 && it.longitude in -5.5..10.0 })
     }
 
     @Test(expected = IllegalArgumentException::class)
