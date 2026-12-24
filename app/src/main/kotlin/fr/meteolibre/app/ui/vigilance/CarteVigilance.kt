@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.dateLongue
+import fr.meteolibre.app.ui.theme.LocalJetons
+import fr.meteolibre.app.ui.theme.LocalMonochrome
 import fr.meteolibre.app.ui.theme.surTeinte
 import fr.meteolibre.app.ui.theme.teinte
 import fr.meteolibre.core.domain.Couleur
@@ -80,6 +82,9 @@ internal fun CarteVigilance(periodes: List<PeriodeVigilance>, lieu: Lieu) {
         }
     }
 
+    // Sans la couleur, la liste écrite double le dessin.
+    val liste = LocalMonochrome.current || LocalJetons.current.contraste
+
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -103,7 +108,8 @@ internal fun CarteVigilance(periodes: List<PeriodeVigilance>, lieu: Lieu) {
                 )
                 Text(stringResource(R.string.paris_couronne), style = MaterialTheme.typography.labelSmall)
             }
-            Trace(departements, periode, Modifier.fillMaxWidth().semantics { contentDescription = description.joinToString(". ") })
+            val lu = if (liste) description.first() else description.joinToString(". ")
+            Trace(departements, periode, Modifier.fillMaxWidth().semantics { contentDescription = lu })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Couleur.entries.forEach {
                     Text(
@@ -113,6 +119,7 @@ internal fun CarteVigilance(periodes: List<PeriodeVigilance>, lieu: Lieu) {
                     )
                 }
             }
+            if (liste) description.drop(1).forEach { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
             Text(stringResource(R.string.attribution_contours), style = MaterialTheme.typography.labelSmall)
         }
     }

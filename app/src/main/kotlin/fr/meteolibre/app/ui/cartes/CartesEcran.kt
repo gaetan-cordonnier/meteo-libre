@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.contentDescription
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import fr.meteolibre.app.R
 import fr.meteolibre.app.ui.degres
@@ -107,15 +109,24 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
         FlowRow(Modifier.padding(horizontal = marge), Arrangement.spacedBy(8.dp)) {
             Vue.entries.forEach { FilterChip(it == vue, { vue = it }, { Text(stringResource(it.nom)) }) }
         }
-        var image by remember(donnees) {
-            mutableIntStateOf((donnees as? Donnees.Radar)?.images?.lastIndex?.coerceAtLeast(0) ?: 0)
-        }
-        var anime by remember(donnees) { mutableStateOf(false) }
         val radar = (donnees as? Donnees.Radar)?.images.orEmpty()
+        // Le radar se lit dès l'ouverture, sauf si les animations du téléphone sont coupées.
+        val contexte = LocalContext.current
+        val animations = remember {
+            Settings.Global.getFloat(contexte.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+        }
+        var anime by remember(donnees) { mutableStateOf(animations && radar.size > 1) }
+        var image by remember(donnees) { mutableIntStateOf(if (anime) 0 else radar.lastIndex.coerceAtLeast(0)) }
+        val cycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(anime, radar) {
-            while (anime && radar.size > 1) {
-                delay(600)
-                image = (image + 1) % radar.size
+            if (!anime || radar.size < 2) return@LaunchedEffect
+            // Rien ne tourne quand l'application n'est plus à l'écran.
+            cycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    // L'image la plus récente reste plus longtemps avant que la boucle reprenne.
+                    delay(if (image == radar.lastIndex) 2000L else 600L)
+                    image = (image + 1) % radar.size
+                }
             }
         }
         Carte(vue, donnees, image, lieu, Modifier.weight(1f).fillMaxWidth())
@@ -131,7 +142,11 @@ fun CartesEcran(source: SourceCartes, lieu: Lieu?, modifier: Modifier = Modifier
                 } else {
                     val curseur = stringResource(R.string.radar_curseur)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton({ anime = !anime }) { Text(stringResource(if (anime) R.string.pause else R.string.lecture)) }
+                        TextButton({
+                            // Relancée depuis la fin, la lecture repart du début sans attendre.
+                            if (!anime && image == d.images.lastIndex) image = 0
+                            anime = !anime
+                        }) { Text(stringResource(if (anime) R.string.pause else R.string.lecture)) }
                         Text(
                             heure(d.images[image].instant, lieu?.fuseau ?: ZoneId.systemDefault()),
                             style = MaterialTheme.typography.titleMedium,

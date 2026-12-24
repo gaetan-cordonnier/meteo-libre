@@ -184,11 +184,13 @@ private fun Bandeau(etat: EtatAccueil.Contenu, photos: Boolean) {
     } }
 }
 
-/** Les photos de nuit, déjà sombres, sont moins assombries. */
-private fun voile(fond: String?) = when {
-    fond == "nuit_couverte" -> 0.2f
-    fond?.startsWith("nuit") == true -> 0.3f
-    else -> 0.5f
+/** Assez sombre pour garder au texte blanc un contraste de 4,5 pour 1 sur chaque photo. */
+private fun voile(fond: String?) = when (fond) {
+    "nuit_couverte" -> 0.2f
+    "nuit_neige" -> 0.35f
+    "nuit_brouillard" -> 0.45f
+    "couvert", "eclaircies" -> 0.55f
+    else -> if (fond?.startsWith("nuit") == true) 0.3f else 0.5f
 }
 
 @Composable

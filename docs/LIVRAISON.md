@@ -30,6 +30,13 @@ Puis `chmod 600 ~/.config/meteolibre/signature.properties`.
 
 APK : `app/build/outputs/apk/release/app-release.apk`. Augmentez `versionCode` dans `app/build.gradle.kts` avant chaque mise à jour.
 
+Pour publier, le fichier joint à la version GitHub doit s'appeler exactement `MeteoLibre.apk` : le lien de téléchargement du README en dépend.
+
+```sh
+cp app/build/outputs/apk/release/app-release.apk build/MeteoLibre.apk
+gh release create vX.Y.Z build/MeteoLibre.apk --title "MétéoLibre X.Y.Z"
+```
+
 ## Première installation de la version signée
 
 La version de développement porte une autre signature : désinstallez-la d'abord. La clé Météo-France, les favoris et les réglages sont alors effacés et à saisir de nouveau.

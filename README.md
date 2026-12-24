@@ -2,6 +2,14 @@
 
 Application météo pour Android, en français, sans publicité, sans traceur, sans compte et sans serveur.
 
+## Télécharger
+
+**[Télécharger l'application (APK, environ 60 Mo)](https://github.com/gaetan-cordonnier/meteo-libre/releases/latest/download/MeteoLibre.apk)**
+
+**Version minimale : Android 8.0** (Oreo, API 26).
+
+Ni git ni compte GitHub : ouvrez ce lien sur le téléphone, puis suivez [les étapes d'installation](#installer-sur-son-téléphone).
+
 ## Ce qu'elle affiche
 
 - Le temps qu'il fait, les heures à venir et 15 jours de prévisions.
@@ -16,14 +24,13 @@ La position actuelle est utilisée à l'ouverture. Vous pouvez aussi chercher un
 
 ## Installer sur son téléphone
 
-Aucune connaissance technique n'est nécessaire. Il faut un téléphone ou une tablette sous **Android 8 ou plus récent**. L'application n'est pas sur le Play Store.
+Aucune connaissance technique n'est nécessaire. Il faut un téléphone ou une tablette sous **Android 8.0 ou plus récent**. L'application n'est pas sur le Play Store.
 
-1. Sur le téléphone, ouvrez la [page de la dernière version](https://github.com/gaetan-cordonnier/meteo-libre/releases/latest).
-2. Sous **Assets**, touchez le fichier qui se termine par `.apk` (environ 60 Mo) pour le télécharger.
-3. Ouvrez le fichier depuis la notification de téléchargement ou le dossier **Téléchargements**.
-4. Android bloque d'abord l'installation : touchez **Paramètres** dans le message, autorisez l'application utilisée (navigateur ou gestionnaire de fichiers), revenez en arrière, puis touchez **Installer**. Vous pouvez retirer cette autorisation ensuite.
-5. Au premier lancement, autorisez la position. Si vous refusez, choisissez une ville dans l'onglet **Villes**.
-6. Pour la vigilance, ajoutez votre clé Météo-France (voir ci-dessous).
+1. Sur le téléphone, [téléchargez l'application](https://github.com/gaetan-cordonnier/meteo-libre/releases/latest/download/MeteoLibre.apk). Les notes et les versions précédentes sont sur la [page des versions](https://github.com/gaetan-cordonnier/meteo-libre/releases).
+2. Ouvrez le fichier depuis la notification de téléchargement ou le dossier **Téléchargements**.
+3. Android bloque d'abord l'installation : touchez **Paramètres** dans le message, autorisez l'application utilisée (navigateur ou gestionnaire de fichiers), revenez en arrière, puis touchez **Installer**. Vous pouvez retirer cette autorisation ensuite.
+4. Au premier lancement, autorisez la position. Si vous refusez, choisissez une ville dans l'onglet **Villes**.
+5. Pour la vigilance, ajoutez votre clé Météo-France (voir ci-dessous).
 
 Les intitulés varient un peu selon la marque du téléphone.
 

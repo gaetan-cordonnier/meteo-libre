@@ -13,7 +13,7 @@ lifecycle = "2.11.1"
 lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 core-ktx = { module = "androidx.core:core-ktx", version = "1.20.0" }
-maplibre = { module = "org.maplibre.gl:android-sdk", version = "13.8.1" }
+maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version = "13.8.1" }
 work = { module = "androidx.work:work-runtime-ktx", version = "2.12.0" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
