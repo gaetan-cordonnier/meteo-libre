@@ -27,6 +27,10 @@ Une spec par session : `/spec NN`, puis `/livrer`, puis `/clear`. Version utilis
 | 21 | Forêts et eau | 17 | sonnet | fait (écran à vérifier) |
 | 22 | Montagne et marine | 07 | sonnet | fait (écran à vérifier) |
 | 23 | Finition et livraison | 01 à 22 | opus | fait (essai téléphone en attente) |
+| 24 | Carte de la neige au sol | 19 | sonnet | à faire |
+| 25 | Carte des points chauds (feux) | 19 | sonnet | à faire |
+| 26 | Carte des plages | 19 | sonnet | à faire |
+| 27 | Stations de ski | 24 | sonnet | à faire |
 
 ## Ajouts après la spec 23 (version 0.2.0)
 - Version 1.2.4 : choix « 1 h / 24 h » dans la carte pluie (courbe affinée), interrupteur « Utiliser ma position » sans nouvelle demande après un refus, retour vers « Aujourd'hui », image satellite à jour avec son heure, plus de plantage sur un lien sans navigateur.
